@@ -1,0 +1,48 @@
+{
+  "name": "dsh-theme-liquid-glass",
+  "version": "1.23.1",
+  "type": "module",
+  "license": "MIT",
+  "description": "Liquid Glass theme for DeepSeek Harness: frosted glass surfaces, ten Pantone and brand accent palettes, a grouped context dock, six nature sound cues, and versioned snapshots.",
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "theme",
+    "liquid-glass",
+    "pantone"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./host.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "host.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "MARKET.md",
+    "LICENSE",
+    "screenshots.json",
+    "assets",
+    "versions",
+    "tools"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  }
+}
