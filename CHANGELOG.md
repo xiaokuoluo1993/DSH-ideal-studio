@@ -2,6 +2,41 @@
 
 DSH-ideal studio 的界面版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。完整可回档代码保存在 `versions/v<version>/`，`versions/manifest.json` 的 `current` 是本机当前版本；界面版本入口从该值读取。
 
+## v1.27.0 — 2026-12-17
+
+### 新增
+
+- 底部状态区合并：当 token-saver 安装并显示时，上下文/账户 Dock 与 token-saver 条共用一条连续的液态玻璃胶囊，不再并排两个独立小块；通过 `:has(.st-strip)` 只在 token-saver 存在时生效，未安装时保留原来的独立 Dock。
+- 将「已节省 token」提升为关键信息：右侧用主题强调色的加粗主指标显示，并配小状态点；压缩次数与请求数改为下方的小字次级信息；第一行保留细小的 `TOKEN-SAVER` 标识。
+- 合并态的悬停/展开逻辑仍把明细与弹出面板维持在创作台工具条之上；支持暗色主题与 `prefers-reduced-transparency`。
+
+### 同步
+
+- 版本号同步到 `package.json`、`versions/manifest.json`、client 的 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记；README、市场说明与 `preview-unified-dock-v1.27.0.png` 同步更新。
+- **文档同步（2026-12-17，不改变运行时版本）**：README 增加“当前状态”与低消耗/均衡/极致只是本地偏好的边界，中英文、市场说明、语言包与维护同步记录统一到 v1.27.0；说明本机 DSH 桌面版 `0.3.0-rc.3` 的 profile 启用与六槽回档，并明确开源包只含主题，本地创作台 `dsh-model-quickbar` v3.3.1 是独立伴侣插件、不在主题 Release 中。截图清单改为 v1.25.0–v1.27.0 的当前预览。
+
+## v1.26.0 — 2026-12-16
+
+### 新增
+
+- 主题色面板加入「爱马仕橙」（Hermès Orange）：主色 `#F37021`，香槟金 `#FFC15A` 与暖珊瑚 `#FF8E72` 为辅助色，归入「品牌 · 时尚 · 科技」组，共 11 套主题色。默认仍是水漾蓝，旧的主题色偏好保留。
+- 修正非潘通配色在主题色按钮提示中显示 `undefined` 年份的问题；分组标题与面板说明同步改为「品牌 · 时尚 · 科技」及「品牌时尚 / 科技灵感色」。
+
+### 同步
+
+- 版本号同步到 `package.json`、`versions/manifest.json`、client 的 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记；README、市场说明、英文简介、语言包与 `preview-accent-hermes-v1.26.0.png` 同步更新。
+
+## v1.25.0 — 2026-12-16
+
+### 新增
+
+- 提示音设置加入「任务失败」：六组自然音色各配一段独立的下行失败音，可在面板中单独开关、试听；旧提示音偏好缺少该项时默认开启。
+- 失败判定读取 DSH 回合时间线的 `turn/end → data.reason.kind`，仅 `error` 播放「任务失败」。用户停止、中断或其他非错误结束既不会冒充失败，也不会误放完成音。
+
+### 同步
+
+- 版本号同步到 `package.json`、`versions/manifest.json`、client 的 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记；README、市场说明、英文简介与当前预览同步更新。
+
 ## v1.24.0 — 2026-12-16
 
 **首个以 DSH-ideal studio 开源的发布候选。**

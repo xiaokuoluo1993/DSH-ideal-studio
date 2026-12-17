@@ -1,0 +1,82 @@
+# 更新记录
+
+DSH-ideal studio 的界面版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。完整可回档代码保存在 `versions/v<version>/`，`versions/manifest.json` 的 `current` 是本机当前版本；界面版本入口从该值读取。
+
+## v1.27.0 — 2026-12-17
+
+### 新增
+
+- 底部状态区合并：当 token-saver 安装并显示时，上下文/账户 Dock 与 token-saver 条共用一条连续的液态玻璃胶囊，不再并排两个独立小块；通过 `:has(.st-strip)` 只在 token-saver 存在时生效，未安装时保留原来的独立 Dock。
+- 将「已节省 token」提升为关键信息：右侧用主题强调色的加粗主指标显示，并配小状态点；压缩次数与请求数改为下方的小字次级信息；第一行保留细小的 `TOKEN-SAVER` 标识。
+- 合并态的悬停/展开逻辑仍把明细与弹出面板维持在创作台工具条之上；支持暗色主题与 `prefers-reduced-transparency`。
+
+### 同步
+
+- 版本号同步到 `package.json`、`versions/manifest.json`、client 的 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记；README、市场说明与 `preview-unified-dock-v1.27.0.png` 同步更新。
+
+## v1.26.0 — 2026-12-16
+
+### 新增
+
+- 主题色面板加入「爱马仕橙」（Hermès Orange）：主色 `#F37021`，香槟金 `#FFC15A` 与暖珊瑚 `#FF8E72` 为辅助色，归入「品牌 · 时尚 · 科技」组，共 11 套主题色。默认仍是水漾蓝，旧的主题色偏好保留。
+- 修正非潘通配色在主题色按钮提示中显示 `undefined` 年份的问题；分组标题与面板说明同步改为「品牌 · 时尚 · 科技」及「品牌时尚 / 科技灵感色」。
+
+### 同步
+
+- 版本号同步到 `package.json`、`versions/manifest.json`、client 的 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记；README、市场说明、英文简介、语言包与 `preview-accent-hermes-v1.26.0.png` 同步更新。
+
+## v1.25.0 — 2026-12-16
+
+### 新增
+
+- 提示音设置加入「任务失败」：六组自然音色各配一段独立的下行失败音，可在面板中单独开关、试听；旧提示音偏好缺少该项时默认开启。
+- 失败判定读取 DSH 回合时间线的 `turn/end → data.reason.kind`，仅 `error` 播放「任务失败」。用户停止、中断或其他非错误结束既不会冒充失败，也不会误放完成音。
+
+### 同步
+
+- 版本号同步到 `package.json`、`versions/manifest.json`、client 的 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记；README、市场说明、英文简介与当前预览同步更新。
+
+## v1.24.0 — 2026-12-16
+
+**首个以 DSH-ideal studio 开源的发布候选。**
+
+### 修复
+
+- 上下文明细弹出卡曾被“本地创作台”工具条遮挡。现在只有处于 hover、键盘焦点、固定打开或面板展开状态时，Dock 才提升自己的层叠上下文到工具条之上；关闭后立即恢复，以免压住创作台向下展开的面板。
+
+### 开源与品牌
+
+- 产品名统一为 **DSH-ideal studio**：Plugin Manager 标题、市场简介、英文/中文语言包、README、MIT 版权人、原创渐变环图标全部同步。
+- 包名保留 `dsh-theme-liquid-glass` 以兼容既有安装、快照与主题 token；它只是技术标识。
+- 重写开源说明：对照原生 DSH 的效率优点与视觉局限，解释 Liquid Glass 的材质、色彩、形态、渐进披露和本地优先设计取舍，不以“功能堆叠”代替美学说明。
+- 版本号同步到 `package.json`、`versions/manifest.json`、界面版本兜底与 `// build` 标记；`version.mjs backup` 支持显式 `--version x.y.z`，并把 locale、新图标等纳入快照。
+
+### 新增交付物
+
+- 官方 DSH 元数据所需的 `locale/en.json`、`locale/zh.json`、`assets/icon.svg` 导出。
+- 可重复的 `tools/check.mjs` 发布校验、同步指南与上架用模板。
+- 公开发布：源码托管于 <https://github.com/xiaokuoluo1993/DSH-ideal-studio>，并提供 `v1.24.0` 标签、GitHub Release 与 SHA-256 校验和；市场收录由 awesome-dsh-plugin 审核。
+
+## v1.23.0 — 2026-12-15
+
+- 主题色贯通插件市场：`--lg-accent` 挂到 `html` 根，跨页保留；市场 root 内重绑 brand/business tokens。
+- 市场简介去掉渐变蒙版，改为两行纯省略号；宿主要求项在 hover 展开，保留功能标签。
+
+## v1.22.0 — 2026-12-14
+
+- 整理为可开关的单体插件：关闭后卸载全部主题 effects 与 `--lg-*` 变量、停用路由与热键 helper，回到原生 DSH；开启恢复。
+
+## v1.21.0 — 2026-12-14
+
+- 主状态聚焦：充值/版本只有 hover 才展开；明细卡扩到 500px，改善字阶与 2×2 tokens 排布。
+- 补齐延迟展开、Esc、`aria-controls`、`focus-visible`、`prefers-reduced-motion`；版本仅保留当前 + 前五个快照。
+
+## v1.20.0 — 2026-12-14
+
+- Dock 信息收纳：常驻上下文环、百分比、余额与图标；tokens、缓存、CPU/GPU、网速、消费进入悬停滑出的玻璃明细卡，点击百分比固定。
+
+## v1.19.0 — 2026-12-14
+
+- 悬浮快速呼出窗口重绘发送键与悬浮状态，支持拖动、失焦淡出，修复账户统计行与分隔线相压。
+
+更早的本地快照可通过 `node tools/version.mjs list` 查看；为控制占用，只保留最近六个版本目录。

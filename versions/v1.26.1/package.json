@@ -1,0 +1,74 @@
+{
+  "name": "dsh-theme-liquid-glass",
+  "version": "1.26.1",
+  "type": "module",
+  "license": "MIT",
+  "icon": "assets/icon.svg",
+  "description": "DSH-ideal studio is the interface layer for a local-first ideal designer workbench on DeepSeek Harness: frosted glass surfaces, an adaptive context dock, eleven accent palettes, six synthesized sound sets, and recoverable local version snapshots.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaokuoluo1993/DSH-ideal-studio.git"
+  },
+  "homepage": "https://github.com/xiaokuoluo1993/DSH-ideal-studio#readme",
+  "bugs": {
+    "url": "https://github.com/xiaokuoluo1993/DSH-ideal-studio/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "theme",
+    "liquid-glass",
+    "designer-workbench",
+    "local-first",
+    "pantone"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./host.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.svg"
+  },
+  "files": [
+    "host.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "MARKET.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    ".gitignore",
+    "locale",
+    "docs",
+    "screenshots.json",
+    "preview-overview.png",
+    "preview-dock-v1.24.0.png",
+    "preview-usage-v1.24.0.png",
+    "preview-sound-fail-v1.25.0.png",
+    "preview-accent-hermes-v1.26.0.png",
+    "assets/icon.svg",
+    "assets/icon-512.png",
+    "assets/icon-180.png",
+    "submission",
+    "versions",
+    "tools"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH-ideal studio",
+    "description": "The interface layer for a local-first ideal designer workbench on DeepSeek Harness. It keeps the native conversation flow, then replaces hard dividers with frosted glass, light edges and soft depth. Compared with the stock interface, it is calmer and more tactile: a focused context ring hides token and system details until hovered or pinned, eleven accent palettes tint the composer, dock and plugin market from one source, and six synthesized sound sets give quiet feedback without adding files or cloud services. Also includes Windows global quick input, local cost and system estimates, keyboard shortcuts, and six local version snapshots for one-click rollback. This is a theme plugin: it adds no drawing, image-generation or cloud-creation tools. Global quick input, network-speed readings and hotkey recording are Windows-only."
+  }
+}

@@ -2502,6 +2502,170 @@ body[data-ds-dark-theme] .lg-sc-sub {
   .lg-dock-chevron { transition: none; }
   .lg-dock:hover .lg-dock-chevron { transform: none; }
 }
+
+/* ============================================================
+   v1.27: one unified status dock, saved tokens made legible
+   The save-token strip hooks into the same composer dock as our
+   controls. When present, the row becomes one continuous glass
+   surface: context/account on the left, the token-saver metric
+   as the accented hero on the right (with two quiet details
+   underneath). Without the strip the original pill is untouched.
+   ============================================================ */
+
+[data-composer-dock]:has(.st-strip) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--dsh-composer-card-max-width, 720px);
+  min-height: 44px;
+  box-sizing: border-box;
+  margin: 8px auto 2px;
+  padding: 4px 10px 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.52);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  box-shadow:
+    0 12px 28px -20px rgba(16, 24, 40, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.52);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+}
+
+body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
+  background: rgba(32, 36, 43, 0.62);
+  box-shadow:
+    0 14px 32px -22px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+}
+
+/* Keep the detail popovers above the studio toolbar only while active. */
+[data-composer-dock]:has(.st-strip):hover,
+[data-composer-dock]:has(.st-strip):focus-within,
+[data-composer-dock]:has(.st-strip):has(.lg-dock[data-open="true"]),
+[data-composer-dock]:has(.st-strip):has(.lg-dock[data-panels-open="true"]) {
+  z-index: 80;
+}
+
+/* Dissolve our old wrapper/card glass so both live on the shared surface. */
+[data-composer-dock]:has(.st-strip) .lg-dock {
+  display: contents;
+}
+
+[data-composer-dock]:has(.st-strip) .lg-dock > .lg-dock-card {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* The token-saver strip stops being a second pill: it becomes a compact,
+   two-line information cluster inside the same glass row. */
+[data-composer-dock]:has(.st-strip) .st-strip {
+  position: static;
+  flex: none;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: start;
+  justify-items: start;
+  column-gap: 7px;
+  row-gap: 1px;
+  width: max-content;
+  max-width: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 9.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+[data-composer-dock]:has(.st-strip) .st-strip > span:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+[data-composer-dock]:has(.st-strip) .st-strip > span:nth-child(2) {
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+[data-composer-dock]:has(.st-strip) .st-strip > span:nth-child(2)::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lg-accent);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--lg-accent) 24%, transparent);
+}
+
+[data-composer-dock]:has(.st-strip) .st-strip > span:nth-child(2) b {
+  font-size: 12.5px;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+  color: var(--lg-accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-composer-dock]:has(.st-strip) .st-strip > span:nth-child(3),
+[data-composer-dock]:has(.st-strip) .st-strip > span:nth-child(4) {
+  grid-row: 2;
+  font-size: 9.5px;
+  letter-spacing: 0.01em;
+  opacity: 0.68;
+}
+
+[data-composer-dock]:has(.st-strip) .st-strip > span:nth-child(3) {
+  grid-column: 1;
+}
+
+[data-composer-dock]:has(.st-strip) .st-strip > span:nth-child(4) {
+  grid-column: 2;
+}
+
+[data-composer-dock]:has(.st-strip) .st-strip > span:nth-child(4)::before {
+  content: "·";
+  margin-right: 4px;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-composer-dock]:has(.st-strip) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(250, 251, 253, 0.96);
+  }
+  body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
+    background: rgba(28, 32, 38, 0.96);
+  }
+}
 `
 
     function outline(root) {
@@ -2733,6 +2897,11 @@ body[data-ds-dark-theme] .lg-sc-sub {
           tone(a, 659.25, t + 0.09, 0.34, 0.078 * v)
           tone(a, 783.99, t + 0.18, 0.52, 0.09 * v)
         },
+        fail(a, t, v) {
+          tone(a, 392, t, 0.28, 0.075 * v)
+          tone(a, 293.66, t + 0.12, 0.32, 0.08 * v)
+          tone(a, 246.94, t + 0.26, 0.46, 0.075 * v)
+        },
         low(a, t, v) {
           tone(a, 659.25, t, 0.26, 0.07 * v)
           tone(a, 493.88, t + 0.2, 0.44, 0.085 * v)
@@ -2756,6 +2925,11 @@ body[data-ds-dark-theme] .lg-sc-sub {
           tone(a, 1900, t + 0.10, 0.08, 0.055 * v, 'sine', 2600)
           tone(a, 2100, t + 0.22, 0.12, 0.06 * v, 'sine', 3000)
           tone(a, 440, t + 0.05, 0.5, 0.035 * v)
+        },
+        fail(a, t, v) {
+          tone(a, 660, t, 0.16, 0.075 * v, 'triangle', 520)
+          tone(a, 520, t + 0.18, 0.24, 0.07 * v, 'triangle', 380)
+          noiseSwell(a, t, 0.35, 0.018 * v, 'bandpass', 1200)
         },
         low(a, t, v) {
           tone(a, 1040, t, 0.12, 0.05 * v, 'sine', 780)
@@ -2781,6 +2955,10 @@ body[data-ds-dark-theme] .lg-sc-sub {
           tone(a, 700, t + 0.24, 0.14, 0.06 * v, 'sine', 1200)
           tone(a, 523.25, t + 0.28, 0.5, 0.035 * v)
         },
+        fail(a, t, v) {
+          tone(a, 620, t, 0.16, 0.07 * v, 'sine', 420)
+          tone(a, 420, t + 0.16, 0.28, 0.06 * v, 'sine', 280)
+        },
         low(a, t, v) {
           tone(a, 600, t, 0.16, 0.07 * v, 'sine', 300)
           tone(a, 420, t + 0.2, 0.4, 0.05 * v, 'sine', 240)
@@ -2802,6 +2980,11 @@ body[data-ds-dark-theme] .lg-sc-sub {
         done(a, t, v) {
           noiseSwell(a, t, 0.9, 0.04 * v, 'highpass', 2200)
           tone(a, 660, t + 0.1, 0.45, 0.055 * v)
+        },
+        fail(a, t, v) {
+          noiseSwell(a, t, 0.55, 0.035 * v, 'lowpass', 1100)
+          tone(a, 380, t, 0.2, 0.06 * v, 'triangle')
+          tone(a, 285, t + 0.16, 0.32, 0.06 * v, 'triangle')
         },
         low(a, t, v) {
           noiseSwell(a, t, 0.55, 0.04 * v, 'highpass', 1400)
@@ -2826,6 +3009,10 @@ body[data-ds-dark-theme] .lg-sc-sub {
           tone(a, 659.25, t + 0.12, 0.5, 0.075 * v, 'triangle')
           tone(a, 880, t + 0.24, 0.7, 0.07 * v, 'triangle')
         },
+        fail(a, t, v) {
+          tone(a, 392, t, 0.34, 0.07 * v, 'triangle')
+          tone(a, 293.66, t + 0.14, 0.46, 0.07 * v, 'triangle')
+        },
         low(a, t, v) {
           tone(a, 392, t, 0.46, 0.08 * v, 'triangle')
           tone(a, 294, t + 0.18, 0.7, 0.08 * v, 'triangle')
@@ -2848,6 +3035,11 @@ body[data-ds-dark-theme] .lg-sc-sub {
           tone(a, 330, t, 0.6, 0.045 * v)
           tone(a, 440, t + 0.2, 0.9, 0.045 * v)
         },
+        fail(a, t, v) {
+          noiseSwell(a, t, 0.8, 0.04 * v, 'lowpass', 280)
+          tone(a, 246.94, t, 0.4, 0.045 * v, 'sine', 185)
+          tone(a, 185, t + 0.18, 0.7, 0.05 * v, 'sine', 140)
+        },
         low(a, t, v) {
           noiseSwell(a, t, 0.9, 0.045 * v, 'lowpass', 300)
           tone(a, 246.94, t, 0.5, 0.05 * v, 'sine', 185)
@@ -2866,13 +3058,14 @@ body[data-ds-dark-theme] .lg-sc-sub {
       if (typeof cue === 'function') cue(audio, audio.currentTime + 0.02, level)
     }
 
-    // Pantone Color of the Year 2023–2027 + a younger, vivid brand / tech group.
+    // Pantone Color of the Year 2023–2027 + luxury fashion and brand / tech accents.
     const ACCENTS = [
       { id: 'aqua', group: 'pantone', year: 2027, name: '水漾蓝', en: 'Aqua Splash', sub: '2027 · PANTONE 14-4812', hex: '#85CED1', ink: '#1B8A92', aux1: '#9FA8FF', aux2: '#FFB7C9' },
       { id: 'cloud', group: 'pantone', year: 2026, name: '云舞白', en: 'Cloud Dancer', sub: '2026 · PANTONE 11-4201', hex: '#F0EEE9', ink: '#8B8375', aux1: '#F1C7BC', aux2: '#E8D59A' },
       { id: 'mocha', group: 'pantone', year: 2025, name: '摩卡慕斯', en: 'Mocha Mousse', sub: '2025 · PANTONE 17-1230', hex: '#A47864', ink: '#8A5B47', aux1: '#E3B48A', aux2: '#D9A5B0' },
       { id: 'peach', group: 'pantone', year: 2024, name: '柔和桃', en: 'Peach Fuzz', sub: '2024 · PANTONE 13-1023', hex: '#FFBE98', ink: '#BF6A3F', aux1: '#FF9BB0', aux2: '#FFE08A' },
       { id: 'magenta', group: 'pantone', year: 2023, name: '非凡洋红', en: 'Viva Magenta', sub: '2023 · PANTONE 18-1750', hex: '#BE3455', ink: '#BE3455', aux1: '#FF7E9D', aux2: '#FFB35C' },
+      { id: 'hermes', group: 'brand', name: '爱马仕橙', en: 'Hermès Orange', sub: '经典皮革橙 · 时尚', hex: '#F37021', ink: '#C45000', aux1: '#FFC15A', aux2: '#FF8E72' },
       { id: 'oppo', group: 'brand', name: '欧泊绿', en: 'OPPO Green', sub: 'OPPO 品牌绿', hex: '#1AAE5A', ink: '#0F8B49', aux1: '#9BE564', aux2: '#4FD8E0' },
       { id: 'netease', group: 'brand', name: '云音乐红', en: 'NetEase Red', sub: '网易云音乐红', hex: '#C20C0C', ink: '#C20C0C', aux1: '#FF7A45', aux2: '#FF6FA5' },
       { id: 'volt', group: 'brand', name: '电光紫', en: 'Electric Violet', sub: '电光紫 · 科技', hex: '#7C5CFF', ink: '#6547E8', aux1: '#FF6BD6', aux2: '#4AD8FF' },
@@ -2946,6 +3139,25 @@ body[data-ds-dark-theme] .lg-sc-sub {
       const pressure = props.useProjection('contextPressure') || {}
       const runningValue = props.useSession ? props.useSession(snapshot => snapshot.running) : false
       const running = typeof runningValue === 'boolean' ? runningValue : Boolean(runningValue?.running)
+      // The latest closed turn decides whether a stop was a failure, a user
+      // cancellation, or a normal completion. Keep it as a stable primitive so
+      // the chat store only re-renders the dock when the turn boundary changes.
+      const turnEndSignal = props.useChat
+        ? props.useChat(snapshot => {
+            const turns = snapshot && snapshot.timeline && snapshot.timeline.turns
+            let newest = null
+            if (turns && typeof turns.forEach === 'function') {
+              turns.forEach(turn => {
+                const end = turn && turn.end
+                if (!end) return
+                if (!newest || (Number(end.seq) || 0) > (Number(newest.seq) || 0)) newest = end
+              })
+            }
+            if (!newest) return ''
+            const reason = newest.data && newest.data.reason
+            return (Number(newest.seq) || 0) + ':' + ((reason && reason.kind) || 'unknown')
+          })
+        : ''
 
       const [account, setAccount] = React.useState(null)
       const [open, setOpen] = React.useState(false)
@@ -2966,10 +3178,10 @@ body[data-ds-dark-theme] .lg-sc-sub {
       const [muted, setMuted] = React.useState(() => readPref('lg-sound:muted', 'false') === 'true')
       const [cues, setCues] = React.useState(() => {
         try {
-          const parsed = JSON.parse(readPref('lg-sound:cues', '{"start":true,"approval":true,"done":true,"low":true}'))
-          return { start: parsed.start !== false, approval: parsed.approval !== false, done: parsed.done !== false, low: parsed.low !== false }
+          const parsed = JSON.parse(readPref('lg-sound:cues', '{"start":true,"approval":true,"done":true,"fail":true,"low":true}'))
+          return { start: parsed.start !== false, approval: parsed.approval !== false, done: parsed.done !== false, fail: parsed.fail !== false, low: parsed.low !== false }
         } catch {
-          return { start: true, approval: true, done: true, low: true }
+          return { start: true, approval: true, done: true, fail: true, low: true }
         }
       })
       const [pack, setPack] = React.useState(() => {
@@ -3006,6 +3218,12 @@ body[data-ds-dark-theme] .lg-sc-sub {
       const cfg = React.useRef({ volume, muted, cues, pack })
       const rootRef = React.useRef(null)
       const previousRunning = React.useRef(running)
+      const turnEndRef = React.useRef(turnEndSignal || '')
+      // If the dock mounted while a turn was already in flight, its running
+      // flag may never flip to true in this component's lifetime. Keep the
+      // existing "finish sounds even after a remount" behaviour by seeding
+      // the pending flag from the current running state.
+      const awaitingOutcome = React.useRef(running)
 
       cfg.current = { volume, muted, cues, pack }
 
@@ -3194,11 +3412,28 @@ body[data-ds-dark-theme] .lg-sc-sub {
       }, [])
 
       React.useEffect(() => {
+        const next = turnEndSignal || ''
+        if (next === turnEndRef.current) return
+        turnEndRef.current = next
+        if (!awaitingOutcome.current) return
+        const kind = next.slice(next.lastIndexOf(':') + 1)
+        awaitingOutcome.current = false
+        // The new timeline boundary is the single source of truth. Do not
+        // sound from `running: true -> false` alone: that flag can flip before
+        // the boundary is published, and a user stop also flips it. Only DSH's
+        // own terminal kinds map to cues; stopped, interrupted, blocked and
+        // other non-error endings stay silent.
+        if (kind === 'error') fire('fail')
+        else if (kind === 'completed') fire('done')
+      }, [turnEndSignal, fire])
+
+      React.useEffect(() => {
         if (previousRunning.current === running) return
-        const was = previousRunning.current
         previousRunning.current = running
-        if (running) fire('start')
-        else if (was) fire('done')
+        if (running) {
+          awaitingOutcome.current = true
+          fire('start')
+        }
       }, [running, fire])
 
       React.useEffect(() => {
@@ -3484,7 +3719,7 @@ body[data-ds-dark-theme] .lg-sc-sub {
               h('span', null, '版本与回档'),
               h('button', { className: 'lg-ver-btn', type: 'button', onClick: backupVersion }, '备份当前'),
             ),
-          h('div', { className: 'lg-ver-hero' }, 'v' + ((versions && versions.current) || '1.24.0')),
+      h('div', { className: 'lg-ver-hero' }, 'v' + ((versions && versions.current) || '1.27.0')),
             versions && Array.isArray(versions.versions)
               ? h(
                   'div',
@@ -3566,10 +3801,10 @@ body[data-ds-dark-theme] .lg-sc-sub {
               { className: 'lg-accent-list' },
               h('div', { className: 'lg-accent-group' }, '潘通年度色 2023–2027'),
               ACCENTS.filter(item => item.group === 'pantone').map(accentRow),
-              h('div', { className: 'lg-accent-group' }, '品牌 · 科技'),
+              h('div', { className: 'lg-accent-group' }, '品牌 · 时尚 · 科技'),
               ACCENTS.filter(item => item.group === 'brand').map(accentRow),
             ),
-            h('div', { className: 'lg-ver-foot' }, '潘通年度代表色（Color of the Year，2023–2027）与品牌 / 科技灵感色；只用于关键信息与焦点。'),
+            h('div', { className: 'lg-ver-foot' }, '潘通年度代表色（Color of the Year，2023–2027）与品牌时尚 / 科技灵感色；只用于关键信息与焦点。'),
           )
         : null
 
@@ -3696,6 +3931,7 @@ body[data-ds-dark-theme] .lg-sc-sub {
             cueRow('start', '任务开始'),
             cueRow('approval', '需要审批'),
             cueRow('done', '任务完成'),
+            cueRow('fail', '任务失败'),
             cueRow('low', '余额不足'),
             h('div', { className: 'lg-cue-note' }, '余额低于 ' + (LOW_BALANCE) + ' 元时自动提醒'),
             packBlock,
@@ -3838,7 +4074,7 @@ body[data-ds-dark-theme] .lg-sc-sub {
               },
             },
             h('span', { className: 'lg-verbtn-dot' }),
-            h('span', { className: 'lg-verbtn-label' }, 'v' + ((versions && versions.current) || '1.24.0')),
+            h('span', { className: 'lg-verbtn-label' }, 'v' + ((versions && versions.current) || '1.27.0')),
           ),
           h(
             'button',
@@ -3847,7 +4083,9 @@ body[data-ds-dark-theme] .lg-sc-sub {
               type: 'button',
               'aria-label': '年度主题色',
               'aria-expanded': accentOpen ? 'true' : 'false',
-              title: '年度主题色 · ' + accentCurrent.year + ' ' + accentCurrent.name,
+              title: accentCurrent.year
+                ? '年度主题色 · ' + accentCurrent.year + ' ' + accentCurrent.name
+                : '主题色 · ' + accentCurrent.name + ' · ' + accentCurrent.en,
               onClick: () => {
                 setAccentOpen(value => !value)
                 setSoundOpen(false)
@@ -4099,4 +4337,4 @@ body[data-ds-dark-theme] .lg-sc-sub {
   },
 })
 
-// build: v1.24.0
+// build: v1.27.0

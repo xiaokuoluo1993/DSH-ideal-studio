@@ -1,0 +1,47 @@
+# DSH-ideal studio 同步与发布
+
+本文件给维护者使用。产品名只写成 **DSH-ideal studio**；`dsh-theme-liquid-glass` 是不得随意改名的包 / profile / 快照兼容标识。
+
+## 单一事实来源
+
+1. **实际运行的主题目录**是唯一开发源：`dsh-theme-liquid-glass/`。不要另建一份无法运行的文档样例当作源码。
+2. 运行界面在 `client.js` 的 `STYLE` 中注入样式；`host.js` 提供版本、主题色、听感偏好和回档/路由控制。
+3. 界面版本动态来自 `versions/manifest.json` 的 `current`。`client.js` 的版本兜底与 `// build` 标记仍应与 `package.json` 同步，避免 host 版本信息尚未加载时出现旧版本号或源码难以辨识。
+4. 开源包是工作目录的可运行副本。密钥、`hotkey.json`、`summon.signal`、聊天/缓存、`.dsh-design/` 探针和临时截图绝不进入发布包。
+
+## 每次界面改动的步骤
+
+1. **看现状**：读取当前 `versions/manifest.json` 与 `package.json`，确认是同一发布线；不要复用已经存在的版本目录。
+2. **改界面**：编辑实际运行目录的 `client.js`。稍等热重载，看真实 DSH 窗口截图；颜色、注意力和动画结论不能只凭代码推断。
+3. **验交互**：除静态画面，至少验证受影响的状态（默认、hover、固定、键盘焦点、关闭），以及邻近浮层是否被新层级反向遮挡。
+4. **定版本**：确定新 `x.y.z`，更新 `package.json.version`、`client.js` 中的所有兜底版本号与 `// build`。界面发布版号、manifest current、npm/package 与 README 顶部必须一致。
+5. **留快照**：`node tools/version.mjs backup "说明" --version x.y.z`。不带 `--version` 时只自动升 patch。脚本会同步 package 版本，写入 manifest 并把目录裁剪到当前 + 前五个。回档前也会先备份；`restore <version>` 覆盖运行文件并把 current 指回该版本。
+6. **跑校验**：`node tools/check.mjs` 必须全绿。它检查版本、元数据、语言包、原创图标、快照与源码一致性。
+7. **再验当前界面**：确认底部显示的版本号已变，受影响浮层仍正常；保存一张更新后的干净预览到插件根目录。
+8. **推上游开源**：只提交发布文件到 GitHub 主分支，打 `v<version>` tag，写 Release 说明。上传凭据只由仓库所有者在本机注入，不写进仓库或日志。
+9. **同步市场**：DSH 市场通过 GitHub 仓库收录插件；上架后也应让市场条目版本与 GitHub tag、npm 包/Release 的版本一致。若上游要求改版本或市场页副标题，提交同一个版本，不另造一个仅市场可见的版本号。
+10. **同步文档**：更新 `CHANGELOG.md`、`MARKET.md`、本文件的当前状态；确认中文/英文简介与真实功能相符。
+
+### 同步检查点
+
+- 新 UI 是否只在 DSH 中改动，却忘了 `dsh-theme-liquid-glass` 发布副本与 GitHub 上游？
+- 是否更新了显示版本、manifest、package 与 changelog，却只改了其中一个？
+- 新功能是否真的本地可用？不要把规划中的出图、绘图或云同步写进“已有功能”。
+- 是否新增外链脚本、字体 CDN、遥测或需要登录的服务？本插件默认不引入。
+- 是否删除或重命名旧的 icon-180.png、路由或包名？它们可能被旧快照使用，只做加法或明确迁移。
+
+## 市场资料位置
+
+- 运行中的简介：[locale/en.json](../locale/en.json)、[locale/zh.json](../locale/zh.json)；Plugin Manager 读 `meta.title` 与 `meta.description`。
+- 更长对照说明：[README.md](../README.md) 与 [docs/EN.md](EN.md)。
+- 上架表单草稿：`submission/dsh-market.yml`；提交流程见 `submission/SUBMISSION.md`。
+- 图标：`assets/icon.svg` 是原创的渐变上下文环 + 玻璃透镜，透明 36×36 画布，无文字；`assets/icon-512.png` 是从同一图形派生的透明市场图标。旧 `assets/icon-180.png` 留作历史资产，不再作为市场图标。`package.json` 的包根 `icon` 指向 SVG；DSH 读取这个声明时要经 exports 读取 `package.json`，所以同时保留 `"./icon": "./assets/icon.svg"` 与 `"./package.json": "./package.json"` 两个导出，改图标或导出映射后要从全新宿主进程验证实际渲染。
+- 截图：`screenshots.json` 使用插件根目录的新版 `preview-*.png`；旧 `assets/screenshots/` 仅作历史存档，不再进入提交列表。
+
+## 当前发布状态
+
+- **v1.26.0 本机已完成**：主题色面板新增「爱马仕橙」并在真实 DSH 窗口验证选项、选中后的全局换色与偏好持久化；版本/文档已同步，回档快照为 `versions/v1.26.0`，上一版为 `versions/v1.25.0`。尚未推送上游 GitHub 或创建新 Release。
+- **v1.25.0 本机已完成**：提示音设置新增「任务失败」并在真实 DSH 窗口验证开关、试听与预览；版本/文档已同步，回档快照为 `versions/v1.25.0`，修改前快照为 `versions/v1.24.1`。尚未推送上游 GitHub 或创建新 Release。
+- **v1.24.0 已开源，本地开源资料已完成**：本地修复、三处版本同步、开源资料与规范校验于 2026-12-16 完成；源码与发布归档公开在 <https://github.com/xiaokuoluo1993/DSH-ideal-studio> 及该仓库的 Releases。
+- **市场以审核结果为准**：Open-source GitHub publication is not the same as marketplace acceptance. 收录申请由项目所有者向 `awesome-dsh-plugin/awesome-dsh-plugin` 提交，须通过自动检查与维护者审核；合并前不宣称已上架。
+- **同步方式**：后续界面更新在独立开发目录完成并验证后，使用发布校验工具（例如在当前工作区运行 `node tools/check.mjs`）检查；把同一版本的白名单文件同步到公开仓库，更新 `vX.Y.Z` tag 与 Release，再按市场收录结果更新条目。不要提交运行状态、账户 token 或本地凭据。

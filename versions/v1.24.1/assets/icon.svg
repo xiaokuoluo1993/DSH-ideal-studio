@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="dshIdealIconAurora" x1="5" y1="6" x2="31" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2F6BFF"/>
+      <stop offset=".48" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#EC6AA8"/>
+    </linearGradient>
+    <radialGradient id="dshIdealIconLens" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(15 13) rotate(56) scale(12)">
+      <stop stop-color="#FFFFFF" stop-opacity=".92"/>
+      <stop offset=".5" stop-color="#A7C7FF" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#7C5CFF" stop-opacity=".12"/>
+    </radialGradient>
+  </defs>
+  <circle cx="18" cy="18" r="10.25" stroke="url(#dshIdealIconAurora)" stroke-opacity=".22" stroke-width="2.2"/>
+  <path d="M18 7.75A10.25 10.25 0 1 1 7.75 18" stroke="url(#dshIdealIconAurora)" stroke-width="2.7" stroke-linecap="round"/>
+  <circle cx="18" cy="18" r="5.35" fill="url(#dshIdealIconLens)" stroke="url(#dshIdealIconAurora)" stroke-opacity=".72" stroke-width="1.05"/>
+  <circle cx="19.35" cy="16.75" r="1.45" fill="#FFFFFF" fill-opacity=".9"/>
+</svg>

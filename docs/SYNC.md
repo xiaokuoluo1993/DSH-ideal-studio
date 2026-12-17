@@ -40,6 +40,9 @@
 
 ## 当前发布状态
 
-- **v1.24.0 已开源，本地开源资料已完成**：本地修复、三处版本同步、开源资料与规范校验于 2026-12-16 完成；源码与发布归档公开在 <https://github.com/xiaokuoluo1993/DSH-ideal-studio> 及该仓库的 Releases。
+- **v1.27.0 是当前本地运行线与公开发布线（2026-12-17）**：v1.25.0 的六组任务失败音、v1.26.0 的爱马仕橙第 11 套主题色及 v1.26.1 的提示音兼容修复，连同 v1.27.0 的 token-saver 合并玻璃状态区，本机验证与上游文档同步已完成，发布到 GitHub 主分支、`v1.27.0` tag 与该 tag 的 GitHub Release。公开源码：<https://github.com/xiaokuoluo1993/DSH-ideal-studio>。
+- **本地与公开副本的边界**：`desktop` profile 当前启用本机工作区链接的主题 v1.27.0；公开副本是白名单可运行快照，不包含账户/热键/偏好、聊天、缓存或 I 盘创作素材。公开包仍只包括 **DSH-ideal studio 界面层**；本机同时启用的 `dsh-model-quickbar` v3.3.1 是独立本地伴侣，不在这份仓库或 Release 归档里。
+- **本地回档完整**：当前及前五槽为 `versions/v1.27.0`、`v1.26.1`、`v1.26.0`、`v1.25.0`、`v1.24.1`、`v1.24.0`。文档同步不改变运行时兼容版本；实际桌面宿主版本 `0.3.0-rc.3`，引擎声明保持 `dsh ^0.3.0-rc.1`。
+- **v1.24.0 是本仓库的首个公开发布**：开源资料、MIT 许可、原创图标与验证归档于 2026-12-16 完成，保留为历史 tag 与 Release。
 - **市场以审核结果为准**：Open-source GitHub publication is not the same as marketplace acceptance. 收录申请由项目所有者向 `awesome-dsh-plugin/awesome-dsh-plugin` 提交，须通过自动检查与维护者审核；合并前不宣称已上架。
 - **同步方式**：后续界面更新在独立开发目录完成并验证后，使用发布校验工具（例如在当前工作区运行 `node tools/check.mjs`）检查；把同一版本的白名单文件同步到公开仓库，更新 `vX.Y.Z` tag 与 Release，再按市场收录结果更新条目。不要提交运行状态、账户 token 或本地凭据。

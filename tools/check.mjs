@@ -132,7 +132,7 @@ ok(/\[x\]|✔|已完成/.test(read('docs/SYNC.md')) || read('docs/SYNC.md').incl
 section('safe distribution')
 const topLevel = readdirSync(ROOT)
 ok(!topLevel.includes('node_modules'), 'no installed node_modules is shipped at root')
-const previews = ['preview-overview.png', 'preview-dock-v1.24.0.png', 'preview-usage-v1.24.0.png']
+const previews = ['preview-overview.png', 'preview-dock-v1.24.0.png', 'preview-usage-v1.24.0.png', 'preview-sound-fail-v1.25.0.png', 'preview-accent-hermes-v1.26.0.png', 'preview-unified-dock-v1.27.0.png']
 for (const preview of previews) {
   ok(existsSync(path.join(ROOT, preview)), `${preview} sits beside the deliverables`)
   ok(packageJson.files.includes(preview), `${preview} is in the npm whitelist`)
