@@ -25,7 +25,7 @@ An adaptive glass context dock, eleven calibrated accent palettes, six Web Audio
 
 As checked on 2026-12-17, the local running theme is v1.27.0 on Windows desktop DSH 0.3.0-rc.3, enabled as a bundle through the `desktop` profile and linked to the working source directory. The public GitHub main branch and tag are also v1.27.0. The local release check passes 133 static assertions.
 
-This repository is only the interface layer. The local companion `dsh-model-quickbar` v3.3.1 — local SDXL and MiniMax H3 image/video creation, writing, evaluation/training, design-app handoff, Director Mode and cloud-collaboration preferences — is a separate plugin and is not included in this theme's source archive or release. Its controls appear in local screenshots because both plugins are installed. Cloud tiers are stored preferences only; no Liblib Open Platform API credentials or automated cloud calls are included.
+This repository is only the interface layer. The local companion `dsh-model-quickbar` v3.3.2 — local SDXL and MiniMax H3 image/video creation, writing, evaluation/training, design-app handoff, Director Mode and cloud-collaboration preferences — is a separate plugin and is not included in this theme's source archive or release. Its controls appear in local screenshots because both plugins are installed. Cloud tiers are stored preferences only; no Liblib Open Platform API credentials or automated cloud calls are included.
 
 ## Quality and license
 

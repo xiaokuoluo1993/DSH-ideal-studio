@@ -13,7 +13,7 @@ DSH-ideal studio 的界面版本遵循 [Semantic Versioning](https://semver.org/
 ### 同步
 
 - 版本号同步到 `package.json`、`versions/manifest.json`、client 的 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记；README、市场说明与 `preview-unified-dock-v1.27.0.png` 同步更新。
-- **文档同步（2026-12-17，不改变运行时版本）**：README 增加“当前状态”与低消耗/均衡/极致只是本地偏好的边界，中英文、市场说明、语言包与维护同步记录统一到 v1.27.0；说明本机 DSH 桌面版 `0.3.0-rc.3` 的 profile 启用与六槽回档，并明确开源包只含主题，本地创作台 `dsh-model-quickbar` v3.3.1 是独立伴侣插件、不在主题 Release 中。截图清单改为 v1.25.0–v1.27.0 的当前预览。
+- **文档同步（2026-12-17，不改变运行时版本）**：README 增加“当前状态”与低消耗/均衡/极致只是本地偏好的边界，中英文、市场说明、语言包与维护同步记录统一到 v1.27.0；说明本机 DSH 桌面版 `0.3.0-rc.3` 的 profile 启用与六槽回档，并明确开源包只含主题，本地创作台 `dsh-model-quickbar` v3.3.2 是独立伴侣插件、不在主题 Release 中。截图清单改为 v1.25.0–v1.27.0 的当前预览。
 
 ## v1.26.0 — 2026-12-16
 
