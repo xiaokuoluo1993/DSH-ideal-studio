@@ -1036,6 +1036,41 @@ body[data-ds-dark-theme] .lg-sound-pop {
   margin-bottom: 4px;
 }
 
+.lg-sound-boost {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 5px;
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.lg-sound-boost::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--lg-accent);
+  box-shadow: 0 0 6px var(--lg-accent);
+}
+
+.lg-cue-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+  background: color-mix(in srgb, var(--lg-accent) 30%, transparent);
+}
+
 .lg-sound-row {
   display: flex;
   align-items: center;
@@ -1131,6 +1166,16 @@ body[data-ds-dark-theme] .lg-sound-row {
 
 .lg-pack:hover {
   background: rgba(16, 24, 40, 0.1);
+}
+
+.lg-pack-tag {
+  display: inline-block;
+  margin-left: 4px;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  opacity: 0.76;
 }
 
 .lg-pack[data-on="true"] {
@@ -2834,7 +2879,40 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       return sharedAudio
     }
 
-    function tone(audio, frequency, at, duration, level, type = 'sine', glideTo) {
+    // v1.28: every voice runs through one mastered bus. A fast soft-knee
+    // compressor leans on stacked notes, then a modest makeup gain lifts the
+    // whole cue above the ambient mix without letting overlapping voices clip.
+    // The 0–100% volume slider stays the single user-facing level control.
+    const audioBuses = new WeakMap()
+
+    function outputBus(audio) {
+      let bus = audioBuses.get(audio)
+      if (bus) return bus
+      const input = audio.createGain()
+      input.gain.value = 1
+      let tail = input
+      let compressed = false
+      if (typeof audio.createDynamicsCompressor === 'function') {
+        const compressor = audio.createDynamicsCompressor()
+        compressor.threshold.value = -20
+        compressor.knee.value = 14
+        compressor.ratio.value = 4
+        compressor.attack.value = 0.003
+        compressor.release.value = 0.16
+        tail.connect(compressor)
+        tail = compressor
+        compressed = true
+      }
+      const master = audio.createGain()
+      master.gain.value = compressed ? 2.1 : 1.8
+      tail.connect(master)
+      master.connect(audio.destination)
+      bus = { input, master }
+      audioBuses.set(audio, bus)
+      return bus
+    }
+
+    function scheduleVoice(audio, frequency, glideTo, at, duration, level, type) {
       const osc = audio.createOscillator()
       osc.type = type
       osc.frequency.setValueAtTime(frequency, at)
@@ -2844,9 +2922,18 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, level), at + 0.02)
       gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
       osc.connect(gain)
-      gain.connect(audio.destination)
+      gain.connect(outputBus(audio).input)
       osc.start(at)
       osc.stop(at + duration + 0.03)
+    }
+
+    function tone(audio, frequency, at, duration, level, type = 'sine', glideTo) {
+      scheduleVoice(audio, frequency, glideTo, at, duration, level, type)
+      // A quiet octave partial gives pure sine cues a clearer attack and a
+      // fuller tail. It follows the same glide at twice the frequency.
+      if (type === 'sine') {
+        scheduleVoice(audio, frequency * 2, glideTo ? glideTo * 2 : undefined, at, duration, level * 0.17, 'sine')
+      }
     }
 
     const noiseBuffers = new WeakMap()
@@ -2873,11 +2960,138 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
       source.connect(filter)
       filter.connect(gain)
-      gain.connect(audio.destination)
+      gain.connect(outputBus(audio).input)
       source.start(at)
       source.stop(at + duration + 0.06)
     }
 
+    // v1.29: a weighted felt-piano voice. Instead of one triangle beep, every
+    // key has stretched, independently decaying partials, a slowly beating
+    // pair of strings in its lower harmonics and a brief filtered hammer
+    // transient. The low strings (and their sub-octave reinforcement) enter a
+    // piano-only low-shelf before the shared mastering bus, so the bass is
+    // audibly warmer and heavier without changing the other six sound sets or
+    // the single volume slider. No samples or network requests are added.
+    // The two trims were balanced in an offline render against v1.28: keep the
+    // chord audible, leave the bass clearly forward, and stay below 0 dBFS.
+    const PIANO_OUTPUT_TRIM = 0.66
+    const PIANO_BASS_TRIM = 0.19
+    const PIANO_BUS_BOOST_DB = 6
+    const PIANO_LOW_SHELF_HZ = 165
+    const PIANO_HARMONICS = [
+      [1, 1, 1, 1.8],
+      [2.003, 0.52, 0.80, 1.35],
+      [3.008, 0.32, 0.63, 0.85],
+      [4.017, 0.19, 0.50, 0],
+      [5.032, 0.12, 0.40, 0],
+      [6.052, 0.075, 0.32, 0],
+      [7.078, 0.048, 0.255, 0],
+      [8.112, 0.032, 0.205, 0],
+      [9.154, 0.022, 0.165, 0],
+      [10.2, 0.015, 0.135, 0],
+      [11.25, 0.010, 0.11, 0],
+      [12.32, 0.007, 0.09, 0],
+    ]
+    const PIANO_BASS_HARMONICS = [
+      [1, 1.25, 1.08, 1.6],
+      [2.003, 0.42, 0.86, 1.1],
+      [3.009, 0.18, 0.62, 0.6],
+      [4.022, 0.08, 0.44, 0],
+      [5.039, 0.04, 0.32, 0],
+      [6.062, 0.018, 0.24, 0],
+      [7.09, 0.008, 0.18, 0],
+      [8.12, 0.004, 0.13, 0],
+    ]
+    const PIANO = {
+      A1: 55, Bb1: 58.27, C2: 65.41, D2: 73.42, E2: 82.41, G2: 98, A2: 110,
+      G3: 196, Bb3: 233.08, C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63,
+      F4: 349.23, Fsharp4: 369.99, G4: 392, Gsharp4: 415.3, A4: 440, B4: 493.88,
+      Csharp5: 554.37, D5: 587.33, E5: 659.25,
+    }
+    const pianoBuses = new WeakMap()
+
+    function pianoOutput(audio) {
+      let bus = pianoBuses.get(audio)
+      if (bus) return bus
+      const input = audio.createGain()
+      input.gain.value = 1
+      const shelf = audio.createBiquadFilter()
+      shelf.type = 'lowshelf'
+      shelf.frequency.value = PIANO_LOW_SHELF_HZ
+      shelf.gain.value = PIANO_BUS_BOOST_DB
+      const sub = audio.createBiquadFilter()
+      sub.type = 'peaking'
+      sub.frequency.value = 78
+      sub.Q.value = 0.8
+      sub.gain.value = 2.5
+      input.connect(shelf)
+      shelf.connect(sub)
+      sub.connect(outputBus(audio).input)
+      bus = { input, shelf, sub }
+      pianoBuses.set(audio, bus)
+      return bus
+    }
+
+    function pianoKey(audio, frequency, at, duration, level, deep = false) {
+      if (!(frequency > 0) || !(duration > 0) || !(level > 0)) return
+      level *= PIANO_OUTPUT_TRIM * (deep ? PIANO_BASS_TRIM : 1)
+      const bus = pianoOutput(audio)
+      const partials = deep ? PIANO_BASS_HARMONICS : PIANO_HARMONICS
+      const nyquist = (audio.sampleRate || 48000) * 0.45
+      for (const [ratio, amplitude, decay, cents] of partials) {
+        const partialFrequency = frequency * ratio
+        if (partialFrequency > nyquist) break
+        const span = Math.max(0.085, duration * decay)
+        const strings = cents > 0 ? [-cents, cents] : [0]
+        const attackEnd = at + 0.004
+        const kneeAt = Math.min(at + span * 0.62, at + 0.034 + 0.056 * decay)
+        for (const detune of strings) {
+          const osc = audio.createOscillator()
+          osc.type = 'sine'
+          osc.frequency.setValueAtTime(partialFrequency, at)
+          if (detune) osc.detune.setValueAtTime(detune, at)
+          const gain = audio.createGain()
+          const peak = Math.max(0.0002, level * amplitude / strings.length)
+          gain.gain.setValueAtTime(0.0001, at)
+          gain.gain.exponentialRampToValueAtTime(peak, attackEnd)
+          if (kneeAt > attackEnd + 0.001) {
+            gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.33), kneeAt)
+          }
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + span)
+          osc.connect(gain)
+          gain.connect(bus.input)
+          osc.start(at)
+          osc.stop(at + span + 0.04)
+        }
+      }
+      // Felt-soft hammer: a very short band-limited brush, pitched with the key.
+      noiseSwell(audio, at, 0.032, level * (deep ? 0.6 : 1.05), 'bandpass', Math.min(5200, Math.max(1100, frequency * 6)), 0.72)
+      // Extra low-octave weight only under the low strings. It stays mono and
+      // feeds through the shelf, then the usual shared compressor/limiter bus.
+      if (deep) {
+        const subFrequency = frequency / 2
+        if (subFrequency >= 27.5) {
+          const subOsc = audio.createOscillator()
+          subOsc.type = 'sine'
+          subOsc.frequency.setValueAtTime(subFrequency, at)
+          const subGain = audio.createGain()
+          const subSpan = Math.max(0.18, duration * 0.88)
+          const subPeak = Math.max(0.0002, level * 0.28)
+          subGain.gain.setValueAtTime(0.0001, at)
+          subGain.gain.exponentialRampToValueAtTime(subPeak, at + 0.008)
+          subGain.gain.exponentialRampToValueAtTime(subPeak * 0.38, at + 0.11)
+          subGain.gain.exponentialRampToValueAtTime(0.0001, at + subSpan)
+          subOsc.connect(subGain)
+          subGain.connect(bus.input)
+          subOsc.start(at)
+          subOsc.stop(at + subSpan + 0.05)
+        }
+      }
+    }
+
+    // The seventh set is voiced for a warm grand piano with a generous low
+    // register. Bright cues climb in D major / A major while failure falls
+    // through G minor; the two-voice parallel cues keep their paired lines.
     const SOUND_PACKS = [
       {
         id: 'glass',
@@ -2905,6 +3119,28 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
         low(a, t, v) {
           tone(a, 659.25, t, 0.26, 0.07 * v)
           tone(a, 493.88, t + 0.2, 0.44, 0.085 * v)
+        },
+        // Parallel signature: two glass voices ring in parallel fifths,
+        // stepping up together instead of the single-line main-task melody.
+        parallel(a, t, v) {
+          tone(a, 739.99, t, 0.28, 0.085 * v)
+          tone(a, 1108.73, t, 0.30, 0.07 * v)
+          tone(a, 880, t + 0.14, 0.36, 0.08 * v)
+          tone(a, 1318.51, t + 0.14, 0.40, 0.062 * v)
+          tone(a, 1318.51, t + 0.30, 0.42, 0.04 * v)
+        },
+        parallelDone(a, t, v) {
+          tone(a, 1318.51, t, 0.24, 0.062 * v)
+          tone(a, 987.77, t + 0.02, 0.26, 0.07 * v)
+          tone(a, 880, t + 0.15, 0.50, 0.08 * v)
+          tone(a, 1174.66, t + 0.15, 0.48, 0.062 * v)
+        },
+        parallelFail(a, t, v) {
+          tone(a, 659.25, t, 0.24, 0.07 * v)
+          tone(a, 587.33, t, 0.26, 0.052 * v)
+          tone(a, 493.88, t + 0.14, 0.30, 0.07 * v)
+          tone(a, 440, t + 0.14, 0.32, 0.052 * v)
+          tone(a, 329.63, t + 0.32, 0.48, 0.058 * v)
         },
       },
       {
@@ -2936,6 +3172,29 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           tone(a, 760, t + 0.18, 0.3, 0.055 * v, 'sine', 520)
           noiseSwell(a, t, 0.4, 0.02 * v, 'bandpass', 1700)
         },
+        // Parallel: two birds answer in rising pairs — a duet, not the solo
+        // triplet used by the main-task cues.
+        parallel(a, t, v) {
+          tone(a, 1300, t, 0.10, 0.055 * v, 'sine', 1550)
+          tone(a, 1950, t + 0.02, 0.11, 0.05 * v, 'sine', 2400)
+          tone(a, 1480, t + 0.12, 0.10, 0.055 * v, 'sine', 1780)
+          tone(a, 2240, t + 0.14, 0.11, 0.05 * v, 'sine', 2720)
+          tone(a, 1680, t + 0.25, 0.17, 0.055 * v, 'sine', 2000)
+          tone(a, 2500, t + 0.27, 0.18, 0.048 * v, 'sine', 3050)
+        },
+        parallelDone(a, t, v) {
+          tone(a, 2400, t, 0.11, 0.05 * v, 'sine', 1980)
+          tone(a, 1880, t + 0.025, 0.12, 0.048 * v, 'sine', 1560)
+          tone(a, 1780, t + 0.15, 0.13, 0.05 * v, 'sine', 1500)
+          tone(a, 1400, t + 0.175, 0.14, 0.046 * v, 'sine', 1180)
+          tone(a, 880, t + 0.05, 0.55, 0.032 * v)
+        },
+        parallelFail(a, t, v) {
+          tone(a, 1500, t, 0.12, 0.055 * v, 'triangle', 1100)
+          tone(a, 1200, t + 0.03, 0.14, 0.048 * v, 'triangle', 860)
+          tone(a, 880, t + 0.2, 0.22, 0.055 * v, 'triangle', 660)
+          noiseSwell(a, t, 0.35, 0.02 * v, 'bandpass', 1300)
+        },
       },
       {
         id: 'creek',
@@ -2962,6 +3221,27 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
         low(a, t, v) {
           tone(a, 600, t, 0.16, 0.07 * v, 'sine', 300)
           tone(a, 420, t + 0.2, 0.4, 0.05 * v, 'sine', 240)
+        },
+        // Parallel: paired water drops leap together in octaves — two streaks
+        // crossing the creek at once.
+        parallel(a, t, v) {
+          tone(a, 660, t, 0.11, 0.07 * v, 'sine', 1320)
+          tone(a, 990, t + 0.035, 0.12, 0.06 * v, 'sine', 1980)
+          tone(a, 880, t + 0.17, 0.11, 0.07 * v, 'sine', 1760)
+          tone(a, 1320, t + 0.205, 0.12, 0.06 * v, 'sine', 2640)
+        },
+        parallelDone(a, t, v) {
+          tone(a, 1320, t, 0.12, 0.065 * v, 'sine', 990)
+          tone(a, 990, t + 0.035, 0.13, 0.058 * v, 'sine', 742)
+          tone(a, 660, t + 0.16, 0.5, 0.045 * v, 'sine', 620)
+          tone(a, 523.25, t + 0.2, 0.5, 0.045 * v)
+          tone(a, 659.25, t + 0.22, 0.45, 0.036 * v)
+        },
+        parallelFail(a, t, v) {
+          tone(a, 740, t, 0.14, 0.065 * v, 'sine', 560)
+          tone(a, 560, t + 0.04, 0.16, 0.058 * v, 'sine', 400)
+          tone(a, 440, t + 0.2, 0.3, 0.06 * v, 'sine', 280)
+          tone(a, 330, t + 0.24, 0.34, 0.05 * v, 'sine', 220)
         },
       },
       {
@@ -2991,6 +3271,27 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           tone(a, 390, t + 0.06, 0.3, 0.055 * v, 'triangle')
           tone(a, 294, t + 0.26, 0.5, 0.055 * v, 'triangle')
         },
+        // Parallel: two bamboo pitches tap a counter-rhythm inside a wider
+        // rain hush, so the double pattern reads as "two tasks in flight".
+        parallel(a, t, v) {
+          noiseSwell(a, t, 0.7, 0.04 * v, 'highpass', 2300)
+          tone(a, 520, t, 0.16, 0.065 * v, 'triangle')
+          tone(a, 780, t + 0.06, 0.12, 0.045 * v, 'triangle')
+          tone(a, 520, t + 0.16, 0.16, 0.055 * v, 'triangle')
+          tone(a, 780, t + 0.22, 0.26, 0.04 * v, 'triangle')
+        },
+        parallelDone(a, t, v) {
+          noiseSwell(a, t, 0.9, 0.038 * v, 'highpass', 2500)
+          tone(a, 780, t, 0.28, 0.05 * v, 'triangle')
+          tone(a, 520, t + 0.02, 0.32, 0.05 * v, 'triangle')
+          tone(a, 1040, t + 0.2, 0.45, 0.04 * v, 'sine')
+        },
+        parallelFail(a, t, v) {
+          noiseSwell(a, t, 0.5, 0.03 * v, 'lowpass', 1000)
+          tone(a, 460, t, 0.2, 0.06 * v, 'triangle')
+          tone(a, 390, t + 0.04, 0.22, 0.05 * v, 'triangle')
+          tone(a, 330, t + 0.2, 0.34, 0.055 * v, 'triangle')
+        },
       },
       {
         id: 'wood',
@@ -3016,6 +3317,28 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
         low(a, t, v) {
           tone(a, 392, t, 0.46, 0.08 * v, 'triangle')
           tone(a, 294, t + 0.18, 0.7, 0.08 * v, 'triangle')
+        },
+        // Parallel: two wooden bells answer each other in parallel fifths —
+        // the only cue where every stroke rings as a pair.
+        parallel(a, t, v) {
+          tone(a, 493.88, t, 0.42, 0.075 * v, 'triangle')
+          tone(a, 739.99, t + 0.015, 0.46, 0.06 * v, 'triangle')
+          tone(a, 987.77, t, 0.2, 0.03 * v)
+          tone(a, 587.33, t + 0.17, 0.38, 0.065 * v, 'triangle')
+          tone(a, 880, t + 0.185, 0.46, 0.055 * v, 'triangle')
+        },
+        parallelDone(a, t, v) {
+          tone(a, 587.33, t, 0.3, 0.06 * v, 'triangle')
+          tone(a, 880, t, 0.3, 0.045 * v, 'triangle')
+          tone(a, 739.99, t + 0.14, 0.55, 0.065 * v, 'triangle')
+          tone(a, 1479.98, t + 0.14, 0.2, 0.028 * v)
+        },
+        parallelFail(a, t, v) {
+          tone(a, 493.88, t, 0.3, 0.065 * v, 'triangle')
+          tone(a, 369.99, t, 0.3, 0.06 * v, 'triangle')
+          tone(a, 329.63, t + 0.16, 0.36, 0.065 * v, 'triangle')
+          tone(a, 246.94, t + 0.16, 0.36, 0.06 * v, 'triangle')
+          tone(a, 196, t + 0.34, 0.5, 0.055 * v, 'triangle')
         },
       },
       {
@@ -3045,8 +3368,130 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           tone(a, 246.94, t, 0.5, 0.05 * v, 'sine', 185)
           tone(a, 185, t + 0.22, 0.7, 0.05 * v, 'sine', 150)
         },
+        // Parallel: two overlapping swells breathe in a fifth — a double tide
+        // instead of the single wave of the main-task cues.
+        parallel(a, t, v) {
+          noiseSwell(a, t, 1.0, 0.05 * v, 'lowpass', 560)
+          noiseSwell(a, t + 0.14, 1.05, 0.04 * v, 'lowpass', 760)
+          tone(a, 164.81, t, 0.9, 0.05 * v)
+          tone(a, 246.94, t + 0.06, 0.9, 0.042 * v)
+          tone(a, 440, t + 0.3, 0.55, 0.028 * v, 'sine', 330)
+        },
+        parallelDone(a, t, v) {
+          noiseSwell(a, t, 1.2, 0.045 * v, 'lowpass', 620)
+          tone(a, 196, t, 0.7, 0.052 * v)
+          tone(a, 293.66, t + 0.05, 0.7, 0.046 * v)
+          tone(a, 392, t + 0.26, 0.9, 0.042 * v)
+        },
+        parallelFail(a, t, v) {
+          noiseSwell(a, t, 0.9, 0.045 * v, 'lowpass', 260)
+          tone(a, 185, t, 0.5, 0.052 * v, 'sine', 150)
+          tone(a, 146.83, t + 0.04, 0.5, 0.046 * v, 'sine', 120)
+          tone(a, 123.47, t + 0.26, 0.7, 0.05 * v, 'sine', 98)
+        },
+      },
+      {
+        id: 'piano',
+        name: '钢琴',
+        tag: '重低音',
+        hint: '重低音钢琴 · 低音弦加厚，双弦泛音与柔和击弦',
+        start(a, t, v) {
+          pianoKey(a, PIANO.D2, t, 1.08, 0.165 * v, true)
+          pianoKey(a, PIANO.A2, t + 0.012, 0.94, 0.043 * v, true)
+          pianoKey(a, PIANO.D4, t + 0.018, 0.66, 0.071 * v)
+          pianoKey(a, PIANO.A4, t + 0.135, 0.88, 0.061 * v)
+        },
+        approval(a, t, v) {
+          pianoKey(a, PIANO.A1, t, 1.18, 0.17 * v, true)
+          pianoKey(a, PIANO.A2, t + 0.012, 1.04, 0.045 * v, true)
+          pianoKey(a, PIANO.E4, t + 0.012, 0.67, 0.064 * v)
+          pianoKey(a, PIANO.Gsharp4, t + 0.108, 0.76, 0.053 * v)
+          pianoKey(a, PIANO.B4, t + 0.205, 0.98, 0.051 * v)
+        },
+        done(a, t, v) {
+          pianoKey(a, PIANO.D2, t, 1.52, 0.17 * v, true)
+          pianoKey(a, PIANO.A2, t + 0.02, 1.34, 0.043 * v, true)
+          pianoKey(a, PIANO.D4, t + 0.012, 0.55, 0.06 * v)
+          pianoKey(a, PIANO.Fsharp4, t + 0.088, 0.66, 0.063 * v)
+          pianoKey(a, PIANO.A4, t + 0.166, 0.82, 0.063 * v)
+          pianoKey(a, PIANO.D5, t + 0.252, 1.08, 0.059 * v)
+        },
+        fail(a, t, v) {
+          pianoKey(a, PIANO.D2, t, 0.86, 0.155 * v, true)
+          pianoKey(a, PIANO.Bb1, t + 0.17, 0.96, 0.162 * v, true)
+          pianoKey(a, PIANO.G2, t + 0.27, 0.98, 0.044 * v, true)
+          pianoKey(a, PIANO.F4, t + 0.014, 0.58, 0.062 * v)
+          pianoKey(a, PIANO.D4, t + 0.128, 0.65, 0.066 * v)
+          pianoKey(a, PIANO.Bb3, t + 0.252, 0.83, 0.064 * v)
+          pianoKey(a, PIANO.G3, t + 0.395, 1.02, 0.061 * v)
+        },
+        low(a, t, v) {
+          pianoKey(a, PIANO.C2, t, 1.16, 0.31 * v, true)
+          pianoKey(a, PIANO.G2, t + 0.018, 1.0, 0.09 * v, true)
+          pianoKey(a, PIANO.G4, t + 0.012, 0.57, 0.063 * v)
+          pianoKey(a, PIANO.Eb4, t + 0.185, 0.74, 0.06 * v)
+          pianoKey(a, PIANO.C4, t + 0.335, 0.92, 0.052 * v)
+        },
+        // Parallel: two right-hand voices climb together in thirds over a deep
+        // A1 — paired notes instead of the single-line main-task arpeggios.
+        parallel(a, t, v) {
+          pianoKey(a, PIANO.A1, t, 1.14, 0.18 * v, true)
+          pianoKey(a, PIANO.E2, t + 0.014, 0.98, 0.044 * v, true)
+          pianoKey(a, PIANO.Fsharp4, t + 0.012, 0.52, 0.052 * v)
+          pianoKey(a, PIANO.A4, t + 0.012, 0.52, 0.047 * v)
+          pianoKey(a, PIANO.Gsharp4, t + 0.116, 0.61, 0.053 * v)
+          pianoKey(a, PIANO.B4, t + 0.116, 0.61, 0.047 * v)
+          pianoKey(a, PIANO.A4, t + 0.23, 0.91, 0.053 * v)
+          pianoKey(a, PIANO.Csharp5, t + 0.23, 0.96, 0.049 * v)
+        },
+        parallelDone(a, t, v) {
+          pianoKey(a, PIANO.A1, t, 1.27, 0.18 * v, true)
+          pianoKey(a, PIANO.E2, t + 0.018, 1.12, 0.045 * v, true)
+          pianoKey(a, PIANO.E4, t + 0.012, 0.52, 0.052 * v)
+          pianoKey(a, PIANO.Csharp5, t + 0.012, 0.52, 0.047 * v)
+          pianoKey(a, PIANO.Fsharp4, t + 0.098, 0.62, 0.053 * v)
+          pianoKey(a, PIANO.D5, t + 0.098, 0.62, 0.047 * v)
+          pianoKey(a, PIANO.A4, t + 0.19, 1.03, 0.054 * v)
+          pianoKey(a, PIANO.E5, t + 0.19, 1.08, 0.05 * v)
+        },
+        parallelFail(a, t, v) {
+          pianoKey(a, PIANO.D2, t, 0.85, 0.158 * v, true)
+          pianoKey(a, PIANO.C2, t + 0.13, 0.92, 0.145 * v, true)
+          pianoKey(a, PIANO.Bb1, t + 0.275, 1.13, 0.17 * v, true)
+          pianoKey(a, PIANO.F4, t + 0.012, 0.52, 0.054 * v)
+          pianoKey(a, PIANO.A4, t + 0.012, 0.52, 0.047 * v)
+          pianoKey(a, PIANO.E4, t + 0.131, 0.58, 0.054 * v)
+          pianoKey(a, PIANO.G4, t + 0.131, 0.58, 0.047 * v)
+          pianoKey(a, PIANO.D4, t + 0.277, 1.02, 0.057 * v)
+          pianoKey(a, PIANO.F4, t + 0.277, 1.02, 0.05 * v)
+        },
       },
     ]
+
+    // v1.28: pick the cue earned by one polling snapshot of the parallel task
+    // board. Only real transitions count: a first sighting (or any task that
+    // predates this observer) never rings. One cue per snapshot at most, and a
+    // fresh launch wins over a finish absorbed in the same polling window.
+    function parallelTaskCue(before, after) {
+      const active = status => status === 'running' || status === 'starting'
+      const terminal = status => status === 'completed' || status === 'failed' || status === 'interrupted'
+      let launched = false
+      let settled = ''
+      after.forEach((status, id) => {
+        const old = before.get(id)
+        if (old === undefined) {
+          if (active(status)) launched = true
+          return
+        }
+        if (status === old) return
+        if (active(status) && !active(old)) {
+          launched = true
+        } else if (old !== '' && terminal(status) && !terminal(old) && old !== 'canceled') {
+          settled = status === 'completed' ? 'parallelDone' : 'parallelFail'
+        }
+      })
+      return launched ? 'parallel' : settled
+    }
 
     function playCue(kind, volume, packId) {
       const level = clamp(Number(volume) || 0, 0, 1)
@@ -3177,11 +3622,14 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       const [volume, setVolume] = React.useState(() => clamp(Number(readPref('lg-sound:volume', '0.7')) || 0, 0, 1))
       const [muted, setMuted] = React.useState(() => readPref('lg-sound:muted', 'false') === 'true')
       const [cues, setCues] = React.useState(() => {
+        const defaults = { start: true, approval: true, done: true, fail: true, parallel: true, low: true }
         try {
-          const parsed = JSON.parse(readPref('lg-sound:cues', '{"start":true,"approval":true,"done":true,"fail":true,"low":true}'))
-          return { start: parsed.start !== false, approval: parsed.approval !== false, done: parsed.done !== false, fail: parsed.fail !== false, low: parsed.low !== false }
+          const parsed = JSON.parse(readPref('lg-sound:cues', JSON.stringify(defaults))) || {}
+          const next = {}
+          for (const key of Object.keys(defaults)) next[key] = parsed[key] !== false
+          return next
         } catch {
-          return { start: true, approval: true, done: true, fail: true, low: true }
+          return defaults
         }
       })
       const [pack, setPack] = React.useState(() => {
@@ -3407,7 +3855,10 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       const fire = React.useCallback(kind => {
         const current = cfg.current
         if (current.muted) return
-        if (current.cues && current.cues[kind] === false) return
+        // One 「并行任务」 switch owns the whole parallel-task family:
+        // launch, completion and failure flavors all honor the same toggle.
+        const gate = kind === 'parallelDone' || kind === 'parallelFail' ? 'parallel' : kind
+        if (current.cues && current.cues[gate] === false) return
         playCue(kind, current.volume, current.pack)
       }, [])
 
@@ -3435,6 +3886,79 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           fire('start')
         }
       }, [running, fire])
+
+      // v1.28: dedicated cues for the parallel task board. The board keeps its
+      // own task state per parent session; this read-only observer watches that
+      // public snapshot for status transitions. Mounting or switching sessions
+      // only records a baseline, so old events are never replayed.
+      React.useEffect(() => {
+        const sessionId = props.sessionId
+        if (!sessionId) return undefined
+        let alive = true
+        let inFlight = false
+        let failures = 0
+        let timer = 0
+        let previous = null
+        const schedule = delay => {
+          if (!alive || document.hidden) return
+          window.clearTimeout(timer)
+          timer = window.setTimeout(poll, delay)
+        }
+        const poll = async () => {
+          if (!alive || inFlight) return
+          if (document.hidden) {
+            schedule(1600)
+            return
+          }
+          inFlight = true
+          let delay = 1600
+          try {
+            const response = await fetch('/api/parallel-tasks?action=state&sessionId=' + encodeURIComponent(String(sessionId)), {
+              credentials: 'same-origin',
+              cache: 'no-store',
+            })
+            const value = response.ok ? await response.json().catch(() => null) : null
+            if (!value || value.ok !== true || !Array.isArray(value.tasks)) {
+              failures += 1
+              previous = null
+              delay = Math.min(15000, 1600 * Math.pow(2, Math.min(4, failures)))
+            } else {
+              failures = 0
+              const snapshot = new Map()
+              for (const task of value.tasks) {
+                if (task && task.id !== undefined && task.id !== null) snapshot.set(String(task.id), String(task.status || ''))
+              }
+              const before = previous
+              previous = snapshot
+              if (before && alive) {
+                const cue = parallelTaskCue(before, snapshot)
+                if (cue) fire(cue)
+              }
+            }
+          } catch {
+            failures += 1
+            previous = null
+            delay = Math.min(15000, 1600 * Math.pow(2, Math.min(4, failures)))
+          } finally {
+            inFlight = false
+            if (alive) schedule(delay)
+          }
+        }
+        const onVisible = () => {
+          if (document.hidden || !alive) return
+          window.clearTimeout(timer)
+          void poll()
+        }
+        document.addEventListener('visibilitychange', onVisible)
+        window.addEventListener('focus', onVisible)
+        void poll()
+        return () => {
+          alive = false
+          window.clearTimeout(timer)
+          document.removeEventListener('visibilitychange', onVisible)
+          window.removeEventListener('focus', onVisible)
+        }
+      }, [props.sessionId, fire])
 
       React.useEffect(() => {
         document.body.dataset.lgRunning = running ? 'true' : 'false'
@@ -3620,10 +4144,10 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
         'M7.5 10h.01M10 10h.01M12.5 10h.01M15 10h.01M16.5 10h.01M8.5 14h7',
       ])
 
-      const cueRow = (kind, label) =>
+      const cueRow = (kind, label, badge, hint) =>
         h(
           'div',
-          { className: 'lg-sound-row', key: kind },
+          { className: 'lg-sound-row', key: kind, 'data-cue': kind, title: hint || undefined },
           h('button', {
             className: 'lg-switch',
             type: 'button',
@@ -3632,7 +4156,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
             'aria-pressed': cues[kind] ? 'true' : 'false',
             onClick: () => setCues(previous => ({ ...previous, [kind]: !previous[kind] })),
           }),
-          h('span', null, label),
+          h('span', null, label, badge ? h('i', { className: 'lg-cue-badge' }, badge) : null),
           h(
             'button',
             {
@@ -3683,7 +4207,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       const packBlock = h(
         React.Fragment,
         null,
-        h('div', { className: 'lg-sound-sub' }, '自然音色'),
+        h('div', { className: 'lg-sound-sub' }, '音色库'),
         h(
           'div',
           { className: 'lg-packs' },
@@ -3703,6 +4227,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
                 },
               },
               item.name,
+              item.tag ? h('i', { className: 'lg-pack-tag' }, item.tag) : null,
             ),
           ),
         ),
@@ -3719,7 +4244,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
               h('span', null, '版本与回档'),
               h('button', { className: 'lg-ver-btn', type: 'button', onClick: backupVersion }, '备份当前'),
             ),
-      h('div', { className: 'lg-ver-hero' }, 'v' + ((versions && versions.current) || '1.27.0')),
+      h('div', { className: 'lg-ver-hero' }, 'v' + ((versions && versions.current) || '1.29.0')),
             versions && Array.isArray(versions.versions)
               ? h(
                   'div',
@@ -3928,10 +4453,15 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
               },
             }),
             h('div', { className: 'lg-sound-foot' }, h('span', null, muted ? '已静音' : '音量'), h('span', null, Math.round((muted ? 0 : volume) * 100) + '%')),
+            h('div', {
+              className: 'lg-sound-boost',
+              title: '提示音经统一母带增益与动态压缩，并加入柔和八度泛音',
+            }, '存在感增强 · 起音更清晰 · 尾音更饱满'),
             cueRow('start', '任务开始'),
             cueRow('approval', '需要审批'),
             cueRow('done', '任务完成'),
             cueRow('fail', '任务失败'),
+            cueRow('parallel', '并行任务', '双声', '并行任务启动、完成或失败时提醒；与主任务提示音不同的双声部音型'),
             cueRow('low', '余额不足'),
             h('div', { className: 'lg-cue-note' }, '余额低于 ' + (LOW_BALANCE) + ' 元时自动提醒'),
             packBlock,
@@ -4074,7 +4604,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
               },
             },
             h('span', { className: 'lg-verbtn-dot' }),
-            h('span', { className: 'lg-verbtn-label' }, 'v' + ((versions && versions.current) || '1.27.0')),
+            h('span', { className: 'lg-verbtn-label' }, 'v' + ((versions && versions.current) || '1.29.0')),
           ),
           h(
             'button',
@@ -4337,4 +4867,4 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
   },
 })
 
-// build: v1.27.0
+// build: v1.29.0

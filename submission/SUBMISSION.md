@@ -1,39 +1,36 @@
-# DSH-ideal studio 上架提交单
+# DSH-ideal studio 市场上架与版本更新记录
 
-**版本**：v1.24.0  
+**当前版本**：v1.29.0（2026-12-18）  
 **源码仓库**：<https://github.com/xiaokuoluo1993/DSH-ideal-studio>  
-**状态**：v1.24.0 已发布到公开 GitHub 仓库与 Release；插件市场收录申请须通过上游自动检查和维护者审核，合并后才算收录。
+**技术包名**：`dsh-theme-liquid-glass`  
+**市场条目页**：<https://awesome-dsh-plugin.com/p/xiaokuoluo1993/DSH-ideal-studio/>
 
-> 2026-12-16 对照了收录仓库当前的 [contributing.md](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md)。市场没有直接上传文件的“发布按钮”：先把插件公开到 GitHub，再向收录仓库提交一个新增 YAML 的 PR。规则可能更新，提交前再看一眼上游贡献指南。
+## 当前状态
 
-## 1. 发布身份与目标
+- **公开源码已发布**：GitHub 主分支、`v1.29.0` tag 与该 tag 的 GitHub Release 均已更新；Release 附带预构建包 `dsh-theme-liquid-glass-1.29.0.tgz`，可执行 `dsh plugin --profile web add -w <tarball URL>` 安装。Release 打包自同一份白名单，不含运行状态、凭据或本机伴侣插件。
+- **市场条目已收录**：项目所有者提交的 awesome-dsh-plugin 收录 PR #23525 已合并，DSH 插件市场目录已出现 DSH-ideal studio 条目（目录 `added` 日期为 2026-12-17）。
+- **v1.29.0 条目版本更新待上游审核**：`submission/dsh-market.yml` 已更新中英文简介、写入七套音色（含钢琴 · 重低音）与并行任务双声，并添加固定 Release 预构建包 `tarball`。合并前市场页仍可能显示旧版简介、`version: null` 与源码安装命令；这属于上游审核与重建周期，不应把提交 PR 当作已经显示新版本。
 
-- GitHub 所有者：`xiaokuoluo1993`。
-- 公开仓库：`https://github.com/xiaokuoluo1993/DSH-ideal-studio`。
-- 发布使用项目所有者授权的 GitHub CLI 登录；不要把 PAT、密码或 OAuth token 写进 YAML、命令输出或仓库。
+## 市场如何读取版本（2026-12-18 核对）
 
-## 2. 开源仓库
+- DSH 插件市场读取 [`awesome-dsh-plugin/awesome-dsh-plugin`](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的 `data/plugins/xiaokuoluo1993__DSH-ideal-studio.yml`；本主题仓库不能直接写入市场目录。
+- 对无 npm 包的 GitHub-only 插件，目录的 `version` 为空，除非条目声明固定版本 Release 的 `.tgz` 附件 `tarball`，且构建端能读取该 tag 的 `package.json` 并匹配清单。只创建 GitHub Release 或只写简介不会让市场显示版本号。
+- 因而 v1.29.0 的市场更新是：先发布真实 tag、Release 与 `dsh-theme-liquid-glass-1.29.0.tgz` 附件，再向上游只改自己的一个条目 YAML，补上 `tarball` 与准确的中英文描述。合并并重建后，`version` 应从 Release 的 `package.json` 解析为 `1.29.0`；预览图仍由仓库根与 `screenshots.json` 提供。
+- 上游规则可能变化，提交前重读 [contributing.md](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md)。不要把 .zip 或本机路径写入 `tarball`，不要把 PAT 或本机状态写进 YAML 或日志。
 
-1. 在 GitHub 创建公开仓库 **DSH-ideal-studio**，不要用旧包名作为市场品牌；本地技术包名保持 `dsh-theme-liquid-glass`。仓库根目录应直接是 `package.json` 所在目录：解压发布归档后，把 `dsh-theme-liquid-glass/` 里的内容作为仓库根内容上传，不要多套一层目录。
-2. 只提交发布白名单里的文件（归档内已经按白名单筛好）：运行文件、LICENSE、README/CHANGELOG/MARKET/docs、locale、assets 新图标、六槽 versions、tools、submission、screenshots.json、三张干净 preview。不要提交本地运行状态 `hotkey.json`、`accent.json`、`summon.signal`、日志、探针或 node_modules。
-3. 仓库 topics 至少包含 `dsh-plugin`；可加 `deepseek-harness`、`theme`、`designer-workbench`。仓库 About 可用：“DSH-ideal studio — a local-first designer workbench interface layer for DeepSeek Harness.”
-4. 打 tag `v1.24.0`，创建 GitHub Release，附件放 `release/DSH-ideal-studio-v1.24.0.zip` 与 `release/DSH-ideal-studio-v1.24.0.zip.sha256`。包内已有 `dsh.bundle` 清单、`cordis.patch.yml` 和 `exports`，可从公开源码安装；npm 是可选加分项，不发布 npm 不影响市场收录。**不要把 `.zip` 填进条目的 `tarball:` 字段**；该字段只接受 GitHub Release 上的 `.tgz`，不发预构建包就省略它。
-5. 核对仓库根 `assets/icon-512.png` 可通过 `https://raw.githubusercontent.com/xiaokuoluo1993/DSH-ideal-studio/main/assets/icon-512.png` 访问；README 与 `screenshots.json` 中列出的三张预览位于仓库根，默认分支为 `main`。
+## 发版步骤
 
-## 3. 市场提交
+1. 在主题根运行 `node tools/check.mjs`，确认版本同步、原创图标、语言包、预览与快照一致性；`node tools/version.mjs list` 确认六槽回档。
+2. 在仓库外运行 `pnpm pack --pack-destination <外部目录>` 生成 `dsh-theme-liquid-glass-1.29.0.tgz`，解包后再运行一次 `node tools/check.mjs`；不要把打包临时目录或 Release 附件提交进源码仓库。
+3. 按 `package.json` 的 `files` 白名单同步当前可运行副本到公开仓库（保留公开仓库已发布的历史快照），提交并推送主分支，打 `v1.29.0` tag，创建 GitHub Release 并上传同一个 `.tgz` 附件。
+4. fork [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)，从最新 `main` 建分支，只编辑 `data/plugins/xiaokuoluo1993__DSH-ideal-studio.yml`；PR 的 `tarball` 必须与已上传附件 URL 完全一致。
+5. 等待自动检查与维护者审核；合并并重建目录后，再核对市场条目的 `version`、简介、安装命令、预览与页面可达性。
 
-1. `submission/dsh-market.yml` 已填真实仓库 URL 与名称，仅保留数据字段、不带模板注释；`description.en` / `description.zh` 各是一行并描述真实功能，`icon` 用原创 512 PNG 的 raw URL（位图，SVG 不被收录为市场卡片图标）。
-2. fork [`awesome-dsh-plugin/awesome-dsh-plugin`](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)，在其 `main` 新建分支，只新增一个文件：
-   `data/plugins/xiaokuoluo1993__DSH-ideal-studio.yml`。
-   文件名必须与仓库 URL 推导的 slug 一致，`name` 写 `xiaokuoluo1993/DSH-ideal-studio`，`category` 为 `theme`。PR 只应新增这一个条目，不改 README 或别人的条目。
-3. 官方收录要求（本次查阅）：仓库真实可用并声明 `dsh.bundle`、公开仓库创建满 **1 天**、有 `dsh-plugin` topic、描述准确且积极维护；CI 检查格式与仓库门槛，维护者会读源码，合并后才算收录成功。仓库新建不足一天时等满足后再提交，不绕过检查。
-4. 提交 PR 时简要附上：Windows DSH 实测说明、v1.24.0 遮挡修复验证、MIT、主题为可关闭的纯界面层且无遥测、公开仓库与 Release 链接、原创图标和三张预览。PR 通过 CI 不等于审核通过或已上架，最终以维护者合并结果为准。
+## 提交要点
 
-## 4. 验收证据（本地）
+- 条目 `name`、`url`、`category: theme`、`icon` 与公开仓库保持一致；图标必须是公开可访问的 512 PNG。
+- 功能描述只写已交付的主题能力：11 套主题色、7 组经母带处理的 Web Audio 提示音（6 组自然音色 + 钢琴 · 重低音）、任务失败音、并行任务专用双声、统一状态玻璃胶囊、本地回档、Windows 实测。不要写成本地伴侣插件的绘图/视频/训练/云协同能力。
+- 许可证 MIT；主题可关闭、无遥测、无云端账号接管、无音频素材或外部字体依赖。公开仓库只包含主题界面层。
+- 当前本机证据：静态检查 140 项通过（含 6 个本地快照、8 张精选预览）；v1.29.0 钢琴离线渲染覆盖 7 套 × 8 种 = 56 个提示音，无削波、无异常。离线波形/频谱结果不等于真人听感验收。
 
-- `release/VALIDATION.md`：静态断言、预览文件、真实窗口测试。
-- `release/DSH-ideal-studio-v1.24.0.zip`：完整开源发布归档。
-- `release/DSH-ideal-studio-v1.24.0.zip.sha256`：压缩包摘要。
-- `dsh-theme-liquid-glass/screenshots.json`：由市场价格展示使用的三张公开预览。
-
-**只有获得真实远端仓库 / PR / Release URL 或市场条目回执时，才能把状态改为已上传或已上架。**
+**只有获得真实远端仓库、Release、PR 或市场条目回执，才能把对应状态写成已发布或已显示新版本；审核中的更新要如实说明待审核。**

@@ -129,10 +129,15 @@ ok(read('docs/SYNC.md').includes('dsh-theme-liquid-glass'), 'sync guide explains
 ok(read('.gitignore').includes('hotkey.json') && read('.gitignore').includes('summon.signal'), 'git ignores local machine state')
 ok(/\[x\]|✔|已完成/.test(read('docs/SYNC.md')) || read('docs/SYNC.md').includes('已完成'), 'sync guide records release progress')
 
+section('v1.29 piano cue')
+ok(client.includes("id: 'piano'") && client.includes("name: '钢琴'"), 'Sound library includes the selectable piano pack')
+ok(/tag:\s*'重低音'/.test(client) && client.includes("className: 'lg-pack-tag'"), 'piano pack carries the visible sub-bass tag')
+ok(/PIANO_OUTPUT_TRIM = 0\.66/.test(client) && /PIANO_BASS_TRIM = 0\.19/.test(client) && client.includes('PIANO_LOW_SHELF_HZ = 165'), 'piano calibration and low-shelf timbre remain explicit')
+
 section('safe distribution')
 const topLevel = readdirSync(ROOT)
 ok(!topLevel.includes('node_modules'), 'no installed node_modules is shipped at root')
-const previews = ['preview-overview.png', 'preview-dock-v1.24.0.png', 'preview-usage-v1.24.0.png', 'preview-sound-fail-v1.25.0.png', 'preview-accent-hermes-v1.26.0.png', 'preview-unified-dock-v1.27.0.png']
+const previews = ['preview-overview.png', 'preview-dock-v1.24.0.png', 'preview-usage-v1.24.0.png', 'preview-sound-fail-v1.25.0.png', 'preview-accent-hermes-v1.26.0.png', 'preview-unified-dock-v1.27.0.png', 'preview-sound-parallel-v1.28.0.png', 'preview-sound-piano-v1.29.0.png']
 for (const preview of previews) {
   ok(existsSync(path.join(ROOT, preview)), `${preview} sits beside the deliverables`)
   ok(packageJson.files.includes(preview), `${preview} is in the npm whitelist`)

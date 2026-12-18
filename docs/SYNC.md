@@ -40,9 +40,11 @@
 
 ## 当前发布状态
 
-- **v1.27.0 是当前本地运行线与公开发布线（2026-12-17）**：v1.25.0 的六组任务失败音、v1.26.0 的爱马仕橙第 11 套主题色及 v1.26.1 的提示音兼容修复，连同 v1.27.0 的 token-saver 合并玻璃状态区，本机验证与上游文档同步已完成，发布到 GitHub 主分支、`v1.27.0` tag 与该 tag 的 GitHub Release。公开源码：<https://github.com/xiaokuoluo1993/DSH-ideal-studio>。
-- **本地与公开副本的边界**：`desktop` profile 当前启用本机工作区链接的主题 v1.27.0；公开副本是白名单可运行快照，不包含账户/热键/偏好、聊天、缓存或 I 盘创作素材。公开包仍只包括 **DSH-ideal studio 界面层**；本机同时启用的 `dsh-model-quickbar` v3.3.2 是独立本地伴侣，不在这份仓库或 Release 归档里。
-- **本地回档完整**：当前及前五槽为 `versions/v1.27.0`、`v1.26.1`、`v1.26.0`、`v1.25.0`、`v1.24.1`、`v1.24.0`。文档同步不改变运行时兼容版本；实际桌面宿主版本 `0.3.0-rc.3`，引擎声明保持 `dsh ^0.3.0-rc.1`。
+- **v1.29.0 是当前发布线（2026-12-18）**：提示音库新增第七套「钢琴 · 重低音」，覆盖八种语境；低音弦减轻高次泛音、叠轻微失谐双弦、低八度支声与柔和击弦，钢琴总线加 165 Hz 低架 `+6 dB` 与 78 Hz 钟形 `+2.5 dB`，再接统一母带；低频弦与钢琴输出分别校准 `0.19` / `0.66`。本次版本、文档与预览同步已完成；`node tools/check.mjs` 的 140 项静态检查已通过。离线 Web Audio 检查全部 56 个提示音无削波、无异常，真实 DSH 窗口可见钢琴音色可选并截图 `preview-sound-piano-v1.29.0.png`。离线波形/频谱不替代真人听感验收。2026-12-18 已发布到 GitHub 主分支、`v1.29.0` tag、对应 GitHub Release 与预构建包 `dsh-theme-liquid-glass-1.29.0.tgz`。
+- **v1.28.0 一并随 v1.29.0 公开发布**：统一母带（柔膝压缩 + 补偿增益 + 八度泛音）与并行任务专用双声提示音（启动、完成、失败三种语气），提示音面板含默认开启的「并行任务」行、「双声」徽标、说明与试听；只读轮询 `/api/parallel-tasks?action=state&sessionId=…` 只对真实状态跃迁发声。该版本仍保留在本机回档中。
+- **当前公开发布线为 v1.29.0**：GitHub 主分支、`v1.29.0` tag 与该 tag 的 GitHub Release 已发布，Release 附件为 `dsh-theme-liquid-glass-1.29.0.tgz`。此前 v1.25.0 的六组任务失败音、v1.26.0 的爱马仕橙第 11 套主题色及 v1.26.1 的提示音兼容修复、v1.27.0 的 token-saver 合并玻璃状态区，以及 v1.28.0 的母带与并行任务双声均包含在当前公开发布线内。公开源码：<https://github.com/xiaokuoluo1993/DSH-ideal-studio>。
+- **本地与公开副本的边界**：`desktop` profile 当前启用本机工作区链接的主题 v1.29.0；公开副本是白名单可运行快照，不包含账户/热键/偏好、聊天、缓存或 I 盘创作素材。公开包仍只包括 **DSH-ideal studio 界面层**；本机同时启用的 `dsh-model-quickbar` v3.3.2 是独立本地伴侣，不在这份仓库或 Release 归档里。并行任务板及其 `/api/parallel-tasks` 接口也是独立插件；主题只做只读观察，未安装时不会发声，轮询失败会指数退避至 15 s。
+- **本地回档完整**：当前及前五槽为 `versions/v1.29.0`、`v1.28.0`、`v1.27.0`、`v1.26.1`、`v1.26.0`、`v1.25.0`。文档同步不改变运行时兼容版本；实际桌面宿主版本 `0.3.0-rc.3`，引擎声明保持 `dsh ^0.3.0-rc.1`。回档到 `versions/v1.28.0` 可撤回钢琴与重低音改动。
 - **v1.24.0 是本仓库的首个公开发布**：开源资料、MIT 许可、原创图标与验证归档于 2026-12-16 完成，保留为历史 tag 与 Release。
-- **市场以审核结果为准**：Open-source GitHub publication is not the same as marketplace acceptance. 收录申请由项目所有者向 `awesome-dsh-plugin/awesome-dsh-plugin` 提交，须通过自动检查与维护者审核；合并前不宣称已上架。
+- **市场收录与版本更新**：向 `awesome-dsh-plugin/awesome-dsh-plugin` 提交的收录 PR #23525 已合并，DSH-ideal studio 已列入目录（<https://awesome-dsh-plugin.com/p/xiaokuoluo1993/DSH-ideal-studio/>）。该条目的 `version` 对 GitHub-only 插件只在声明固定 Release 预构建包 `tarball` 后由 Release 的 `package.json` 推导；v1.29.0 的条目描述、`tarball`（`https://github.com/xiaokuoluo1993/DSH-ideal-studio/releases/download/v1.29.0/dsh-theme-liquid-glass-1.29.0.tgz`）与版本更新已提交后续 PR，维护者审核并重建目录前，市场页可能仍显示 v1.27 简介且版本号为空，以官方目录为准。
 - **同步方式**：后续界面更新在独立开发目录完成并验证后，使用发布校验工具（例如在当前工作区运行 `node tools/check.mjs`）检查；把同一版本的白名单文件同步到公开仓库，更新 `vX.Y.Z` tag 与 Release，再按市场收录结果更新条目。不要提交运行状态、账户 token 或本地凭据。
