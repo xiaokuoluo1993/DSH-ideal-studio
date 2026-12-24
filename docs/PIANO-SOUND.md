@@ -73,4 +73,4 @@
 - 实现位置：`C:\Users\1\Documents\deepseek-harness\default-workspace\dsh-theme-liquid-glass\client.js` —— 约第 2968 行的钢琴合成器与独立低频总线、第 3394 行起的 `piano` 音色与八段乐句、第 4230 行附近的音色按钮渲染。
 - 校验：`node tools/check.mjs` 通过 140 项静态检查（包含钢琴按钮、标记、参数与素材声明）。版本同步为 `v1.29.0`，真实窗口预览 `preview-sound-piano-v1.29.0.png` 已加入 `screenshots.json`。
 - 回滚：`versions/v1.28.0` 是改动前快照；`node tools/version.mjs restore 1.28.0` 可撤回本次钢琴音色和重低音改动。`v1.29.0` 快照保留为当前验证线。
-- 发布边界：v1.29.0 已发布到 GitHub 主分支、`v1.29.0` tag、对应 GitHub Release 与预构建包；市场收录 PR #23525 已合并，条目版本更新待上游审核。此处离线验证只覆盖波形与频谱，不替代真人听感验收。
+- 发布边界：v1.29.0 已发布到 GitHub 主分支、`v1.29.0` tag、对应 GitHub Release 与预构建包；市场收录 PR #23525 已合并，v1.29.0 条目更新 PR #24134 已合并；v1.31.0 条目更新待上游审核。此处离线验证只覆盖波形与频谱，不替代真人听感验收。

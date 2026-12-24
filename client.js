@@ -58,7 +58,7 @@ window.__ModuleLoader__.load({
   --dsw-shadow-lv1-blur: 0 6px 16px rgba(16, 24, 40, 0.05);
   --dsw-shadow-lv2: 0 8px 24px -10px rgba(16, 24, 40, 0.14), 0 2px 8px rgba(16, 24, 40, 0.05);
   --dsw-shadow-lv3: 0 2px 6px rgba(16, 24, 40, 0.06), 0 20px 48px -16px rgba(16, 24, 40, 0.24);
-  --dsw-menu-backdrop-filter: blur(36px) saturate(185%);
+  --dsw-menu-backdrop-filter: blur(24px) saturate(165%);
   --dsw-mask-blur: blur(8px);
 }
 
@@ -121,8 +121,8 @@ body {
   margin: 10px 0 10px 10px !important;
   border-radius: 26px !important;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.54), rgba(240, 245, 252, 0.30)) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(190%);
-  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
   border-right: 0 !important;
   overflow: hidden !important;
   box-shadow:
@@ -139,8 +139,8 @@ body {
   border: 0 !important;
   border-radius: 30px !important;
   background: rgba(255, 255, 255, 0.72) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(175%);
-  backdrop-filter: blur(32px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
   box-shadow:
     0 0 0 0.5px rgba(16, 24, 40, 0.07),
     0 40px 90px -40px rgba(16, 24, 40, 0.45),
@@ -214,8 +214,8 @@ pre {
 /* composer: a floating glass capsule */
 [class*="GRgSLq_card"] {
   background: rgba(255, 255, 255, 0.46) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
-  backdrop-filter: blur(30px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
   border-radius: 28px !important;
   box-shadow:
     0 24px 56px -26px rgba(16, 24, 40, 0.38),
@@ -256,8 +256,8 @@ pre {
   border: 0 !important;
   border-radius: 999px !important;
   background: rgba(255, 255, 255, 0.32) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
   box-shadow:
     0 14px 34px -22px rgba(16, 24, 40, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -273,8 +273,8 @@ pre {
 [class*="_menu"],
 [data-menu-material] {
   background: var(--lg-glass-strong) !important;
-  -webkit-backdrop-filter: blur(38px) saturate(185%) !important;
-  backdrop-filter: blur(38px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  backdrop-filter: blur(24px) saturate(165%) !important;
   border: 0 !important;
   border-radius: 22px !important;
   box-shadow:
@@ -297,8 +297,8 @@ pre {
 /* tooltips stay dark smoked glass — the app's label token is near-white */
 [role="tooltip"] {
   background: rgba(28, 32, 38, 0.88) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   color: var(--dsw-alias-tooltip-label) !important;
   border-radius: 12px !important;
   padding: 5px 10px !important;
@@ -510,8 +510,8 @@ body[data-ds-dark-theme] [data-role="user"] [class*="_bubble"]:not([role="toolti
   padding: 5px 6px 5px 11px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.52);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
-  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
   box-shadow:
     0 12px 28px -20px rgba(16, 24, 40, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
@@ -796,8 +796,8 @@ body[data-ds-dark-theme] .lg-icon-btn:hover {
   padding: 10px 12px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.40);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.4);
@@ -819,8 +819,8 @@ body[data-ds-dark-theme] .lg-detail {
   padding: 11px 14px 10px;
   border-radius: 22px;
   background: rgba(253, 253, 255, 0.97);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow:
     0 24px 60px -20px rgba(16, 24, 40, 0.32),
     0 6px 18px -10px rgba(16, 24, 40, 0.16),
@@ -995,8 +995,8 @@ body[data-ds-dark-theme] .lg-pop-grid {
   padding: 12px 12px 10px;
   border-radius: 20px;
   background: rgba(252, 253, 255, 0.97) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow:
     0 26px 54px -22px rgba(16, 24, 40, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
@@ -1388,30 +1388,11 @@ body[data-ds-dark-theme] .lg-ver-foot {
 }
 
 body[data-lg-running="true"] .GRgSLq_card::after {
-  opacity: 0.85;
-  animation: lg-aurora 6.4s ease-in-out infinite;
-}
-
-@keyframes lg-aurora {
-  0%, 100% {
-    background-position: 82% 50%, 28% 50%, 96% 24%;
-    filter: hue-rotate(0deg) saturate(1);
-    opacity: 0.55;
-  }
-  35% {
-    background-position: 60% 44%, 52% 60%, 84% 34%;
-    filter: hue-rotate(10deg) saturate(1.08);
-    opacity: 0.72;
-  }
-  65% {
-    background-position: 30% 42%, 76% 62%, 70% 50%;
-    filter: hue-rotate(18deg) saturate(1.12);
-    opacity: 0.8;
-  }
+  opacity: 0.70;
 }
 
 body[data-lg-running="true"] .lg-ring-fill {
-  animation: lg-pulse 1.8s ease-in-out infinite;
+  animation: lg-pulse 1.8s ease-in-out 2;
 }
 
 @keyframes lg-pulse {
@@ -1790,6 +1771,10 @@ body[data-ds-dark-theme] [class~="nUhMVa_installBtn"] {
   --lg-accent-ink: #1b8a92;
   --lg-accent-2: #9fa8ff;
   --lg-accent-3: #ffb7c9;
+  --lg-accent-fill: var(--lg-accent-ink);
+  --lg-accent-on: #fff;
+  --lg-accent-dark-fill: var(--lg-accent);
+  --lg-accent-dark-on: #062023;
 }
 
 .lg-group {
@@ -1846,7 +1831,7 @@ body[data-ds-dark-theme] .lg-sep {
 }
 
 body[data-lg-running="true"] .lg-accentbtn-dot {
-  animation: lg-breathe 1.6s ease-in-out infinite;
+  animation: lg-breathe 1.6s ease-in-out 2;
 }
 
 .lg-accentbtn {
@@ -2028,25 +2013,25 @@ body[data-ds-dark-theme] .lg-accent-item[data-on="true"] {
 
 /* the primary action carries the accent */
 [class*="GRgSLq_primary"] {
-  background: var(--lg-accent-ink) !important;
-  color: #fff !important;
+  background: var(--lg-accent-fill) !important;
+  color: var(--lg-accent-on) !important;
   box-shadow:
-    0 12px 30px -8px color-mix(in srgb, var(--lg-accent-ink) 50%, transparent),
+    0 12px 30px -8px color-mix(in srgb, var(--lg-accent-fill) 50%, transparent),
     0 10px 24px -10px rgba(16, 24, 40, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
 
 [class*="GRgSLq_primary"]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--lg-accent-ink) 82%, #000) !important;
+  background: color-mix(in srgb, var(--lg-accent-fill) 82%, #000) !important;
 }
 
 body[data-ds-dark-theme] [class*="GRgSLq_primary"] {
-  background: var(--lg-accent) !important;
-  color: #062023 !important;
+  background: var(--lg-accent-dark-fill) !important;
+  color: var(--lg-accent-dark-on) !important;
 }
 
 body[data-ds-dark-theme] [class*="GRgSLq_primary"]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--lg-accent) 82%, #fff) !important;
+  background: color-mix(in srgb, var(--lg-accent-dark-fill) 82%, #fff) !important;
 }
 
 /* pointer sheen picks up the accent */
@@ -2120,16 +2105,14 @@ body[data-ds-dark-theme] [class*="GRgSLq_primary"]:hover:not(:disabled) {
 }
 
 body[data-lg-typing="true"] .GRgSLq_card::before {
-  animation: lg-typing 1.5s ease-in-out infinite;
+  animation: lg-typing 1.2s ease-out 1;
 }
 
 @keyframes lg-typing {
   0%, 100% {
-    filter: hue-rotate(0deg) saturate(1);
     opacity: 0.95;
   }
   50% {
-    filter: hue-rotate(10deg) saturate(1.1);
     opacity: 1;
   }
 }
@@ -2571,8 +2554,8 @@ body[data-ds-dark-theme] .lg-sc-sub {
   padding: 4px 10px 4px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.52);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
-  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
   box-shadow:
     0 12px 28px -20px rgba(16, 24, 40, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
@@ -2710,6 +2693,28 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
   body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
     background: rgba(28, 32, 38, 0.96);
   }
+}
+
+/* ---------- v1.31 · only animate what someone is looking at ---------- */
+
+/* js sets html[data-lg-view] to active | blurred | hidden.
+   While the page is hidden or the DSH window is in the background:
+   - freeze every running CSS animation (themes, spinners, shimmer, aurora);
+   - skip transition work so streamed updates snap to their final state.
+   Nothing is removed or remounted; focus simply resumes in place. */
+html[data-lg-view="blurred"] *,
+html[data-lg-view="blurred"] *::before,
+html[data-lg-view="blurred"] *::after,
+html[data-lg-view="hidden"] *,
+html[data-lg-view="hidden"] *::before,
+html[data-lg-view="hidden"] *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+  transition-delay: 0s !important;
+}
+
+html[data-lg-view="hidden"] {
+  scroll-behavior: auto !important;
 }
 `
 
@@ -2864,6 +2869,40 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       try {
         window.localStorage.setItem(key, String(value))
       } catch {}
+    }
+
+    // v1.31: one view-state broadcast shared by the stylesheet, the dock
+    // pollers and the pointer sheen. "active" means visible AND focused:
+    // a visible window behind another app is still being painted, so it is
+    // treated like a background window until focus comes back.
+    const viewWatchers = new Set()
+    let viewState = ''
+
+    function readViewState() {
+      if (document.visibilityState === 'hidden') return 'hidden'
+      return document.hasFocus() ? 'active' : 'blurred'
+    }
+
+    function syncViewState(force) {
+      const next = readViewState()
+      if (!force && next === viewState) return next
+      viewState = next
+      document.documentElement.setAttribute('data-lg-view', next)
+      for (const listener of Array.from(viewWatchers)) {
+        try {
+          listener(next)
+        } catch {}
+      }
+      return next
+    }
+
+    function isViewActive() {
+      return readViewState() === 'active'
+    }
+
+    function onViewChange(listener) {
+      viewWatchers.add(listener)
+      return () => viewWatchers.delete(listener)
     }
 
     let sharedAudio = null
@@ -3111,6 +3150,16 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           tone(a, 659.25, t + 0.09, 0.34, 0.078 * v)
           tone(a, 783.99, t + 0.18, 0.52, 0.09 * v)
         },
+        // v1.30: 「生成完成」— a bright D-major glass sparkle, quick three-
+        // step rise answered by a high ringing bell and a quiet low halo.
+        // Deliberately not the main-task completion melody (C–E–G).
+        generation(a, t, v) {
+          tone(a, 587.33, t, 0.24, 0.052 * v)
+          tone(a, 739.99, t + 0.085, 0.28, 0.056 * v)
+          tone(a, 880, t + 0.17, 0.32, 0.06 * v)
+          tone(a, 1174.66, t + 0.27, 0.64, 0.07 * v)
+          tone(a, 293.66, t + 0.02, 0.46, 0.028 * v)
+        },
         fail(a, t, v) {
           tone(a, 392, t, 0.28, 0.075 * v)
           tone(a, 293.66, t + 0.12, 0.32, 0.08 * v)
@@ -3161,6 +3210,15 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           tone(a, 1900, t + 0.10, 0.08, 0.055 * v, 'sine', 2600)
           tone(a, 2100, t + 0.22, 0.12, 0.06 * v, 'sine', 3000)
           tone(a, 440, t + 0.05, 0.5, 0.035 * v)
+        },
+        // v1.30: 「生成完成」— a three-syllable dawn call that turns back
+        // down, with a quiet low bird underneath and leaves shimmering.
+        generation(a, t, v) {
+          tone(a, 1320, t, 0.13, 0.052 * v, 'sine', 1650)
+          tone(a, 1650, t + 0.115, 0.14, 0.05 * v, 'sine', 1980)
+          tone(a, 1650, t + 0.255, 0.36, 0.046 * v, 'sine', 1100)
+          tone(a, 330, t + 0.04, 0.5, 0.03 * v)
+          noiseSwell(a, t, 0.5, 0.018 * v, 'bandpass', 2400)
         },
         fail(a, t, v) {
           tone(a, 660, t, 0.16, 0.075 * v, 'triangle', 520)
@@ -3214,6 +3272,16 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           tone(a, 700, t + 0.24, 0.14, 0.06 * v, 'sine', 1200)
           tone(a, 523.25, t + 0.28, 0.5, 0.035 * v)
         },
+        // v1.30: 「生成完成」— three droplets skipping uphill, then a small
+        // two-note pebble chord that lets the pool settle.
+        generation(a, t, v) {
+          tone(a, 780, t, 0.11, 0.058 * v, 'sine', 1560)
+          tone(a, 1170, t + 0.07, 0.11, 0.055 * v, 'sine', 2340)
+          tone(a, 1560, t + 0.14, 0.13, 0.05 * v, 'sine', 2340)
+          tone(a, 1040, t + 0.28, 0.36, 0.05 * v, 'sine', 780)
+          tone(a, 659.25, t + 0.3, 0.5, 0.042 * v)
+          tone(a, 880, t + 0.3, 0.44, 0.034 * v)
+        },
         fail(a, t, v) {
           tone(a, 620, t, 0.16, 0.07 * v, 'sine', 420)
           tone(a, 420, t + 0.16, 0.28, 0.06 * v, 'sine', 280)
@@ -3260,6 +3328,15 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
         done(a, t, v) {
           noiseSwell(a, t, 0.9, 0.04 * v, 'highpass', 2200)
           tone(a, 660, t + 0.1, 0.45, 0.055 * v)
+        },
+        // v1.30: 「生成完成」— a wider, brighter rain hush with two soft
+        // bamboo taps climbing a fourth and a clear high ring above them.
+        generation(a, t, v) {
+          noiseSwell(a, t, 1.15, 0.042 * v, 'highpass', 2600)
+          tone(a, 587.33, t, 0.28, 0.06 * v, 'triangle')
+          tone(a, 880, t + 0.13, 0.34, 0.055 * v, 'triangle')
+          tone(a, 1318.51, t + 0.31, 0.52, 0.038 * v, 'sine')
+          tone(a, 293.66, t + 0.03, 0.46, 0.028 * v)
         },
         fail(a, t, v) {
           noiseSwell(a, t, 0.55, 0.035 * v, 'lowpass', 1100)
@@ -3310,6 +3387,15 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           tone(a, 659.25, t + 0.12, 0.5, 0.075 * v, 'triangle')
           tone(a, 880, t + 0.24, 0.7, 0.07 * v, 'triangle')
         },
+        // v1.30: 「生成完成」— four warm wooden strokes climbing to a
+        // ringing high overtone, instead of the three-step main phrase.
+        generation(a, t, v) {
+          tone(a, 440, t, 0.3, 0.065 * v, 'triangle')
+          tone(a, 587.33, t + 0.09, 0.32, 0.062 * v, 'triangle')
+          tone(a, 739.99, t + 0.18, 0.4, 0.06 * v, 'triangle')
+          tone(a, 1174.66, t + 0.29, 0.62, 0.052 * v, 'triangle')
+          tone(a, 2349.32, t + 0.29, 0.24, 0.02 * v)
+        },
         fail(a, t, v) {
           tone(a, 392, t, 0.34, 0.07 * v, 'triangle')
           tone(a, 293.66, t + 0.14, 0.46, 0.07 * v, 'triangle')
@@ -3357,6 +3443,15 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           noiseSwell(a, t, 1.4, 0.05 * v, 'lowpass', 500)
           tone(a, 330, t, 0.6, 0.045 * v)
           tone(a, 440, t + 0.2, 0.9, 0.045 * v)
+        },
+        // v1.30: 「生成完成」— a short bright spray opening into a warm
+        // G-major swell: a new tide arriving, not the single main wave.
+        generation(a, t, v) {
+          noiseSwell(a, t, 0.75, 0.034 * v, 'highpass', 700)
+          noiseSwell(a, t + 0.1, 1.15, 0.046 * v, 'lowpass', 620)
+          tone(a, 392, t + 0.05, 0.52, 0.05 * v)
+          tone(a, 493.88, t + 0.15, 0.6, 0.046 * v)
+          tone(a, 587.33, t + 0.26, 0.95, 0.05 * v)
         },
         fail(a, t, v) {
           noiseSwell(a, t, 0.8, 0.04 * v, 'lowpass', 280)
@@ -3415,6 +3510,18 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           pianoKey(a, PIANO.Fsharp4, t + 0.088, 0.66, 0.063 * v)
           pianoKey(a, PIANO.A4, t + 0.166, 0.82, 0.063 * v)
           pianoKey(a, PIANO.D5, t + 0.252, 1.08, 0.059 * v)
+        },
+        // v1.30: 「生成完成」— a five-note E-minor bloom rising over a deep
+        // E2 + G3, with evenly spaced notes landing on a high E5. It is
+        // neither the four-note D-major main arpeggio nor a paired-line cue.
+        generation(a, t, v) {
+          pianoKey(a, PIANO.E2, t, 1.22, 0.15 * v, true)
+          pianoKey(a, PIANO.G3, t + 0.014, 1.02, 0.045 * v, true)
+          pianoKey(a, PIANO.E4, t + 0.012, 0.5, 0.055 * v)
+          pianoKey(a, PIANO.G4, t + 0.078, 0.55, 0.055 * v)
+          pianoKey(a, PIANO.B4, t + 0.148, 0.66, 0.057 * v)
+          pianoKey(a, PIANO.D5, t + 0.222, 0.8, 0.058 * v)
+          pianoKey(a, PIANO.E5, t + 0.312, 1.05, 0.052 * v)
         },
         fail(a, t, v) {
           pianoKey(a, PIANO.D2, t, 0.86, 0.155 * v, true)
@@ -3505,6 +3612,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
 
     // Pantone Color of the Year 2023–2027 + luxury fashion and brand / tech accents.
     const ACCENTS = [
+      { id: 'ming', group: 'orient', name: '明黄', en: 'Ming Yellow', sub: '明黄 · 东方亮色', hex: '#FFD60A', ink: '#6B4F00', aux1: '#FF9F1C', aux2: '#FF7A59', fill: '#FFD60A', on: '#241B00' },
       { id: 'aqua', group: 'pantone', year: 2027, name: '水漾蓝', en: 'Aqua Splash', sub: '2027 · PANTONE 14-4812', hex: '#85CED1', ink: '#1B8A92', aux1: '#9FA8FF', aux2: '#FFB7C9' },
       { id: 'cloud', group: 'pantone', year: 2026, name: '云舞白', en: 'Cloud Dancer', sub: '2026 · PANTONE 11-4201', hex: '#F0EEE9', ink: '#8B8375', aux1: '#F1C7BC', aux2: '#E8D59A' },
       { id: 'mocha', group: 'pantone', year: 2025, name: '摩卡慕斯', en: 'Mocha Mousse', sub: '2025 · PANTONE 17-1230', hex: '#A47864', ink: '#8A5B47', aux1: '#E3B48A', aux2: '#D9A5B0' },
@@ -3517,6 +3625,27 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       { id: 'hyper', group: 'brand', name: '极客蓝', en: 'Hyper Blue', sub: '极客蓝 · 科技', hex: '#2F6BFF', ink: '#255EE0', aux1: '#5CD6FF', aux2: '#8B7BFF' },
       { id: 'lime', group: 'brand', name: '赛博青柠', en: 'Cyber Lime', sub: '赛博青柠 · 科技', hex: '#B7E735', ink: '#5E7A00', aux1: '#3FE0B0', aux2: '#FFE14D' },
     ]
+
+    // Bright colors such as 明黄 are better as button fills than as small
+    // text. Optional `fill` / `on` override the theme-aware primary controls
+    // while `ink` remains the readable tone for links, icons, and tinted text.
+    const paintAccent = (rootStyle, palette) => {
+      rootStyle.setProperty('--lg-accent', palette.hex)
+      rootStyle.setProperty('--lg-accent-ink', palette.ink)
+      rootStyle.setProperty('--lg-accent-2', palette.aux1)
+      rootStyle.setProperty('--lg-accent-3', palette.aux2)
+      if (palette.fill) {
+        rootStyle.setProperty('--lg-accent-fill', palette.fill)
+        rootStyle.setProperty('--lg-accent-on', palette.on || '#241B00')
+        rootStyle.setProperty('--lg-accent-dark-fill', palette.fill)
+        rootStyle.setProperty('--lg-accent-dark-on', palette.on || '#241B00')
+      } else {
+        rootStyle.removeProperty('--lg-accent-fill')
+        rootStyle.removeProperty('--lg-accent-on')
+        rootStyle.removeProperty('--lg-accent-dark-fill')
+        rootStyle.removeProperty('--lg-accent-dark-on')
+      }
+    }
 
     const SHORTCUT_DEFAULTS = {
       shortcut: 'Ctrl+Alt+K',
@@ -3622,7 +3751,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       const [volume, setVolume] = React.useState(() => clamp(Number(readPref('lg-sound:volume', '0.7')) || 0, 0, 1))
       const [muted, setMuted] = React.useState(() => readPref('lg-sound:muted', 'false') === 'true')
       const [cues, setCues] = React.useState(() => {
-        const defaults = { start: true, approval: true, done: true, fail: true, parallel: true, low: true }
+        const defaults = { start: true, approval: true, done: true, generation: true, fail: true, parallel: true, low: true }
         try {
           const parsed = JSON.parse(readPref('lg-sound:cues', JSON.stringify(defaults))) || {}
           const next = {}
@@ -3641,7 +3770,13 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       const [spend, setSpend] = React.useState(null)
       React.useEffect(() => {
         let alive = true
+        let timer = 0
+        const stop = () => {
+          if (timer) window.clearInterval(timer)
+          timer = 0
+        }
         const load = async () => {
+          if (!alive || !isViewActive()) return
           try {
             const query = props.sessionId ? '?session=' + encodeURIComponent(props.sessionId) : ''
             const response = await fetch('/dsh-theme-liquid-glass/spend' + query, {
@@ -3650,16 +3785,22 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
             })
             if (!response.ok) return
             const value = await response.json()
-            if (alive) setSpend(value)
+            if (alive && isViewActive()) setSpend(value)
           } catch {}
         }
-        void load()
-        const timer = window.setInterval(load, 20000)
-        window.addEventListener('focus', load)
+        const sync = () => {
+          if (!alive) return
+          if (!isViewActive()) return stop()
+          if (timer) return
+          void load()
+          timer = window.setInterval(load, 20000)
+        }
+        const offView = onViewChange(sync)
+        sync()
         return () => {
           alive = false
-          window.clearInterval(timer)
-          window.removeEventListener('focus', load)
+          offView()
+          stop()
         }
       }, [props.sessionId])
 
@@ -3706,10 +3847,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
       React.useEffect(() => {
         const palette = ACCENTS.find(item => item.id === accent) || ACCENTS[0]
         const rootStyle = document.documentElement.style
-        rootStyle.setProperty('--lg-accent', palette.hex)
-        rootStyle.setProperty('--lg-accent-ink', palette.ink)
-        rootStyle.setProperty('--lg-accent-2', palette.aux1)
-        rootStyle.setProperty('--lg-accent-3', palette.aux2)
+        paintAccent(rootStyle, palette)
         writePref('lg-accent:theme:v2', accent)
         fetch('/dsh-theme-liquid-glass/hotkey', {
           method: 'POST',
@@ -3960,6 +4098,21 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
         }
       }, [props.sessionId, fire])
 
+      // v1.30: 「生成完成」has its own cue. The workbench plugin dispatches one
+      // window event per polling snapshot in which local media jobs just
+      // reached done (images, videos, upscales, restores, training, film
+      // renders). It is independent of the main task's turn-end 'done' sound,
+      // and fire() applies the usual mute / volume / per-cue switch.
+      React.useEffect(() => {
+        const onGenerationDone = event => {
+          const detail = event && event.detail
+          if (!detail || !detail.count) return
+          fire('generation')
+        }
+        window.addEventListener('dsh-workbench-generation-complete', onGenerationDone)
+        return () => window.removeEventListener('dsh-workbench-generation-complete', onGenerationDone)
+      }, [fire])
+
       React.useEffect(() => {
         document.body.dataset.lgRunning = running ? 'true' : 'false'
         return () => {
@@ -4002,33 +4155,51 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
 
       React.useEffect(() => {
         let alive = true
+        let timer = 0
+        const stop = () => {
+          if (timer) window.clearInterval(timer)
+          timer = 0
+        }
         const load = async () => {
+          if (!alive || !isViewActive()) return
           try {
             const response = await fetch('/dsh-theme-liquid-glass/account', {
               credentials: 'same-origin',
               cache: 'no-store',
             })
             if (!response.ok) {
-              if (alive) setAccount(null)
+              if (alive && isViewActive()) setAccount(null)
               return
             }
             const value = await response.json()
-            if (alive) setAccount(value)
+            if (alive && isViewActive()) setAccount(value)
           } catch {}
         }
-        void load()
-        const timer = window.setInterval(load, 60000)
-        window.addEventListener('focus', load)
+        const sync = () => {
+          if (!alive) return
+          if (!isViewActive()) return stop()
+          if (timer) return
+          void load()
+          timer = window.setInterval(load, 60000)
+        }
+        const offView = onViewChange(sync)
+        sync()
         return () => {
           alive = false
-          window.clearInterval(timer)
-          window.removeEventListener('focus', load)
+          offView()
+          stop()
         }
       }, [])
 
       React.useEffect(() => {
         let alive = true
+        let timer = 0
+        const stop = () => {
+          if (timer) window.clearInterval(timer)
+          timer = 0
+        }
         const load = async () => {
+          if (!alive || !isViewActive()) return
           try {
             const response = await fetch('/dsh-theme-liquid-glass/sys', {
               credentials: 'same-origin',
@@ -4036,14 +4207,22 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
             })
             if (!response.ok) return
             const value = await response.json()
-            if (alive) setSys(value)
+            if (alive && isViewActive()) setSys(value)
           } catch {}
         }
-        void load()
-        const timer = window.setInterval(load, 2500)
+        const sync = () => {
+          if (!alive) return
+          if (!isViewActive()) return stop()
+          if (timer) return
+          void load()
+          timer = window.setInterval(load, 2500)
+        }
+        const offView = onViewChange(sync)
+        sync()
         return () => {
           alive = false
-          window.clearInterval(timer)
+          offView()
+          stop()
         }
       }, [])
 
@@ -4244,7 +4423,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
               h('span', null, '版本与回档'),
               h('button', { className: 'lg-ver-btn', type: 'button', onClick: backupVersion }, '备份当前'),
             ),
-      h('div', { className: 'lg-ver-hero' }, 'v' + ((versions && versions.current) || '1.29.0')),
+      h('div', { className: 'lg-ver-hero' }, 'v' + ((versions && versions.current) || '1.31.0')),
             versions && Array.isArray(versions.versions)
               ? h(
                   'div',
@@ -4324,12 +4503,14 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
             h(
               'div',
               { className: 'lg-accent-list' },
+              h('div', { className: 'lg-accent-group' }, '东方色谱 · 传统色'),
+              ACCENTS.filter(item => item.group === 'orient').map(accentRow),
               h('div', { className: 'lg-accent-group' }, '潘通年度色 2023–2027'),
               ACCENTS.filter(item => item.group === 'pantone').map(accentRow),
               h('div', { className: 'lg-accent-group' }, '品牌 · 时尚 · 科技'),
               ACCENTS.filter(item => item.group === 'brand').map(accentRow),
             ),
-            h('div', { className: 'lg-ver-foot' }, '潘通年度代表色（Color of the Year，2023–2027）与品牌时尚 / 科技灵感色；只用于关键信息与焦点。'),
+            h('div', { className: 'lg-ver-foot' }, '潘通年度代表色（Color of the Year，2023–2027）、品牌时尚 / 科技灵感色与东方传统色；只用于关键信息与焦点。'),
           )
         : null
 
@@ -4460,6 +4641,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
             cueRow('start', '任务开始'),
             cueRow('approval', '需要审批'),
             cueRow('done', '任务完成'),
+            cueRow('generation', '生成完成', '新声', '工作台的图片、视频、放大、修复、训练或导演成片成功完成时提醒；与主任务「任务完成」不同的独立音型'),
             cueRow('fail', '任务失败'),
             cueRow('parallel', '并行任务', '双声', '并行任务启动、完成或失败时提醒；与主任务提示音不同的双声部音型'),
             cueRow('low', '余额不足'),
@@ -4604,7 +4786,7 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
               },
             },
             h('span', { className: 'lg-verbtn-dot' }),
-            h('span', { className: 'lg-verbtn-label' }, 'v' + ((versions && versions.current) || '1.29.0')),
+      h('span', { className: 'lg-verbtn-label' }, 'v' + ((versions && versions.current) || '1.31.0')),
           ),
           h(
             'button',
@@ -4685,21 +4867,55 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           return () => style.remove()
         })
 
+        // v1.31: broadcast whether this page is actually being looked at.
+        // The CSS pause, the poller stop/resume and the sheen all subscribe.
+        ctx.effect(() => {
+          const root = document.documentElement
+          const events = [
+            [document, 'visibilitychange'],
+            [document, 'freeze'],
+            [document, 'resume'],
+            [window, 'focus'],
+            [window, 'blur'],
+            [window, 'pageshow'],
+            [window, 'pagehide'],
+          ]
+          let alive = true
+          let queued = false
+          const queue = () => {
+            if (!alive || queued) return
+            queued = true
+            queueMicrotask(() => {
+              queued = false
+              if (alive) syncViewState(false)
+            })
+          }
+          for (const [target, name] of events) target.addEventListener(name, queue)
+          syncViewState(true)
+          return () => {
+            alive = false
+            for (const [target, name] of events) target.removeEventListener(name, queue)
+            viewState = ''
+            root.removeAttribute('data-lg-view')
+          }
+        })
+
         // The accent lives on <html>, not inside the conversation Dock: it must
         // follow the user into Plugins / Plugin market and any other route.
         ctx.effect(() => {
           const saved = readPref('lg-accent:theme:v2', 'aqua')
           const palette = ACCENTS.find(item => item.id === saved) || ACCENTS[0]
           const rootStyle = document.documentElement.style
-          rootStyle.setProperty('--lg-accent', palette.hex)
-          rootStyle.setProperty('--lg-accent-ink', palette.ink)
-          rootStyle.setProperty('--lg-accent-2', palette.aux1)
-          rootStyle.setProperty('--lg-accent-3', palette.aux2)
+          paintAccent(rootStyle, palette)
           return () => {
             rootStyle.removeProperty('--lg-accent')
             rootStyle.removeProperty('--lg-accent-ink')
             rootStyle.removeProperty('--lg-accent-2')
             rootStyle.removeProperty('--lg-accent-3')
+            rootStyle.removeProperty('--lg-accent-fill')
+            rootStyle.removeProperty('--lg-accent-on')
+            rootStyle.removeProperty('--lg-accent-dark-fill')
+            rootStyle.removeProperty('--lg-accent-dark-on')
           }
         })
 
@@ -4711,6 +4927,8 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           try {
             lastId = window.localStorage.getItem('lg-quick:last') || ''
           } catch {}
+          let alive = true
+          let timer = 0
           let pulseTimer = 0
           const deliver = text => {
             const card = document.querySelector('[class*="GRgSLq_card"]')
@@ -4738,10 +4956,12 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
             }, 160)
           }
           const poll = async () => {
+            if (!alive || !isViewActive()) return
             try {
               const response = await fetch('/dsh-theme-liquid-glass/sys', { credentials: 'same-origin', cache: 'no-store' })
               if (!response.ok) return
               const value = await response.json()
+              if (!alive || !isViewActive()) return
               const quick = value.quick
               if (quick && typeof quick.id === 'string' && quick.id !== lastId) {
                 lastId = quick.id
@@ -4752,10 +4972,23 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
               }
             } catch {}
           }
-          void poll()
-          const timer = window.setInterval(poll, 600)
+          const stop = () => {
+            if (timer) window.clearInterval(timer)
+            timer = 0
+          }
+          const sync = () => {
+            if (!alive) return
+            if (!isViewActive()) return stop()
+            if (timer) return
+            void poll()
+            timer = window.setInterval(poll, 600)
+          }
+          const offView = onViewChange(sync)
+          sync()
           return () => {
-            window.clearInterval(timer)
+            alive = false
+            offView()
+            stop()
             window.clearTimeout(pulseTimer)
           }
         })
@@ -4839,20 +5072,43 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
           const root = document.documentElement
           let raf = 0
           let idle = 0
-          const onMove = (event) => {
-            root.style.setProperty('--lg-mx', event.clientX + 'px')
-            root.style.setProperty('--lg-my', event.clientY + 'px')
+          let pending = false
+          let lastX = 0
+          let lastY = 0
+          const flush = () => {
+            raf = 0
+            if (!pending || !isViewActive()) return
+            pending = false
+            root.style.setProperty('--lg-mx', lastX + 'px')
+            root.style.setProperty('--lg-my', lastY + 'px')
             root.style.setProperty('--lg-glow', '0.30')
             window.clearTimeout(idle)
             idle = window.setTimeout(() => root.style.setProperty('--lg-glow', '0'), 650)
+          }
+          const onMove = (event) => {
+            if (!isViewActive()) return
+            lastX = event.clientX
+            lastY = event.clientY
+            pending = true
             if (!raf) {
-              raf = window.requestAnimationFrame(() => { raf = 0 })
+              raf = window.requestAnimationFrame(flush)
             }
           }
-          const onLeave = () => root.style.setProperty('--lg-glow', '0')
+          const onLeave = () => {
+            pending = false
+            if (raf) window.cancelAnimationFrame(raf)
+            raf = 0
+            window.clearTimeout(idle)
+            idle = 0
+            root.style.setProperty('--lg-glow', '0')
+          }
           window.addEventListener('pointermove', onMove, { passive: true })
           window.addEventListener('pointerleave', onLeave)
+          const offView = onViewChange(state => {
+            if (state !== 'active') onLeave()
+          })
           return () => {
+            offView()
             window.removeEventListener('pointermove', onMove)
             window.removeEventListener('pointerleave', onLeave)
             if (raf) window.cancelAnimationFrame(raf)
@@ -4867,4 +5123,4 @@ body[data-ds-dark-theme] [data-composer-dock]:has(.st-strip) {
   },
 })
 
-// build: v1.29.0
+// build: v1.31.0

@@ -32,7 +32,6 @@ const QUICK_FILE = path.join(ROOT, 'quick.message.json')
 const ACCENT_FILE = path.join(ROOT, 'accent.json')
 const SPEND_PATH = '/dsh-theme-liquid-glass/spend'
 const DEFAULT_HOTKEY = 'Alt+Space'
-const sysState = { cpu: null, gpu: null, at: 0, netRx: null, netTx: null, netAt: 0 }
 let hotkeyState = { combo: DEFAULT_HOTKEY, ok: false, error: null }
 let hotkeyChild = null
 
@@ -399,6 +398,204 @@ function startHotkeyHelper(combo) {
   })
 }
 
+// v1.31: system sampling is a lease, not an always-on heartbeat. The UI
+// touches this sampler only while the window is actually being viewed; after
+// the last touch expires, no CPU timers, nvidia-smi or PowerShell stay alive.
+const SYS_LEASE_MS = 8000
+
+function emptySysState() {
+  return { cpu: null, gpu: null, at: 0, netRx: null, netTx: null, netAt: 0 }
+}
+
+export function createSysSampler(options = {}) {
+  const readCpus = options.cpus || (() => os.cpus())
+  const run = options.exec || execFile
+  const platform = options.platform || process.platform
+  const setIntervalFn = options.setInterval || setInterval
+  const clearIntervalFn = options.clearInterval || clearInterval
+  const clearTimeoutFn = options.clearTimeout || clearTimeout
+  const intervals = { cpu: 2500, gpu: 3000, net: 3000, ...(options.intervals || {}) }
+  const leaseMs = options.leaseMs === undefined ? SYS_LEASE_MS : options.leaseMs
+  const children = new Set()
+  let state = emptySysState()
+  let active = false
+  let epoch = 0
+  let lease = null
+  let timers = []
+  let previous = []
+  let gpuBusy = false
+  let netBusy = false
+  let lastNet = null
+
+  const isCurrent = generation => active && generation === epoch
+
+  const track = (child, generation) => {
+    if (child && typeof child.kill === 'function' && isCurrent(generation)) {
+      children.add(child)
+      return () => children.delete(child)
+    }
+    return () => {}
+  }
+
+  const sampleCpu = generation => {
+    if (!isCurrent(generation)) return
+    try {
+      const current = readCpus()
+      let idle = 0
+      let total = 0
+      for (let i = 0; i < current.length; i += 1) {
+        const a = previous[i] ? previous[i].times : null
+        const b = current[i].times
+        if (!a) continue
+        const aTotal = a.user + a.nice + a.sys + a.idle + a.irq
+        const bTotal = b.user + b.nice + b.sys + b.idle + b.irq
+        idle += b.idle - a.idle
+        total += bTotal - aTotal
+      }
+      previous = current
+      if (total > 0) {
+        state.cpu = Math.max(0, Math.min(100, Math.round((1 - idle / total) * 100)))
+        state.at = Date.now()
+      }
+    } catch {}
+  }
+
+  const sampleGpu = generation => {
+    if (!isCurrent(generation) || gpuBusy) return
+    gpuBusy = true
+    let child = null
+    let forget = () => {}
+    try {
+      child = run(
+        'nvidia-smi',
+        ['--query-gpu=utilization.gpu', '--format=csv,noheader,nounits'],
+        { windowsHide: true, timeout: 2500 },
+        (error, stdout) => {
+          forget()
+          if (!isCurrent(generation)) return
+          gpuBusy = false
+          if (error) return
+          const value = Number(String(stdout).trim().split(/\r?\n/)[0])
+          if (Number.isFinite(value)) {
+            state.gpu = Math.max(0, Math.min(100, Math.round(value)))
+            state.at = Date.now()
+          }
+        },
+      )
+    } catch {
+      gpuBusy = false
+      return
+    }
+    forget = track(child, generation)
+  }
+
+  // Network throughput: sample the adapter byte counters twice and diff them.
+  const sampleNet = generation => {
+    if (!isCurrent(generation) || netBusy || platform !== 'win32') return
+    netBusy = true
+    const script =
+      "$s = Get-NetAdapterStatistics -ErrorAction SilentlyContinue; " +
+      "$r = ($s | Measure-Object -Property ReceivedBytes -Sum).Sum; " +
+      "$t = ($s | Measure-Object -Property SentBytes -Sum).Sum; " +
+      "Write-Output (([long]$r).ToString() + ' ' + ([long]$t).ToString())"
+    let child = null
+    let forget = () => {}
+    try {
+      child = run(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-Command', script],
+        { windowsHide: true, timeout: 4000 },
+        (error, stdout) => {
+          forget()
+          if (!isCurrent(generation)) return
+          netBusy = false
+          if (error) return
+          const parts = String(stdout).trim().split(/\s+/).map(Number)
+          if (parts.length < 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) return
+          const rx = parts[0]
+          const tx = parts[1]
+          const now = Date.now()
+          if (lastNet && now > lastNet.at) {
+            const seconds = (now - lastNet.at) / 1000
+            state.netRx = Math.max(0, Math.round((rx - lastNet.rx) / seconds))
+            state.netTx = Math.max(0, Math.round((tx - lastNet.tx) / seconds))
+            state.netAt = now
+          }
+          lastNet = { rx, tx, at: now }
+        },
+      )
+    } catch {
+      netBusy = false
+      return
+    }
+    forget = track(child, generation)
+  }
+
+  const start = () => {
+    active = true
+    epoch += 1
+    const generation = epoch
+    try {
+      previous = readCpus()
+    } catch {
+      previous = []
+    }
+    gpuBusy = false
+    netBusy = false
+    lastNet = null
+    timers = [
+      setIntervalFn(() => sampleCpu(generation), intervals.cpu),
+      setIntervalFn(() => sampleGpu(generation), intervals.gpu),
+      setIntervalFn(() => sampleNet(generation), intervals.net),
+    ]
+    // Establish the first CPU baseline right away; GPU and network can start
+    // immediately because each carries its own in-flight guard.
+    sampleGpu(generation)
+    sampleNet(generation)
+  }
+
+  const stop = () => {
+    if (!active && !lease && timers.length === 0) return
+    active = false
+    epoch += 1
+    if (lease) clearTimeoutFn(lease)
+    lease = null
+    for (const timer of timers) clearIntervalFn(timer)
+    timers = []
+    for (const child of children) {
+      try {
+        child.kill()
+      } catch {}
+    }
+    children.clear()
+    gpuBusy = false
+    netBusy = false
+    lastNet = null
+    previous = []
+    // Do not show a stale reading when the window comes back. The next poll
+    // fills CPU after 2.5 s, network after the second sample at ~3 s.
+    state = emptySysState()
+  }
+
+  return {
+    touch() {
+      if (lease) clearTimeoutFn(lease)
+      if (!active) start()
+      lease = setTimeout(() => {
+        lease = null
+        stop()
+      }, leaseMs)
+    },
+    snapshot() {
+      return { ...state }
+    },
+    dispose: stop,
+    get active() {
+      return active
+    },
+  }
+}
+
 export const inject = ['webServer', 'deepseekAccount']
 
 export function apply(ctx) {
@@ -526,97 +723,13 @@ export function apply(ctx) {
     'dsh-theme-liquid-glass: restore a snapshot',
   )
 
-  // ---- CPU / GPU utilization (system-wide, refreshed every few seconds) ----
+  // ---- CPU / GPU / network: only sampled while a viewed UI holds the lease ----
+  let sysSampler = null
   ctx.effect(() => {
-    let previous = os.cpus()
-    const sampleCpu = () => {
-      try {
-        const current = os.cpus()
-        let idle = 0
-        let total = 0
-        for (let i = 0; i < current.length; i += 1) {
-          const a = previous[i] ? previous[i].times : null
-          const b = current[i].times
-          if (!a) continue
-          const aTotal = a.user + a.nice + a.sys + a.idle + a.irq
-          const bTotal = b.user + b.nice + b.sys + b.idle + b.irq
-          idle += b.idle - a.idle
-          total += bTotal - aTotal
-        }
-        previous = current
-        if (total > 0) {
-          sysState.cpu = Math.max(0, Math.min(100, Math.round((1 - idle / total) * 100)))
-          sysState.at = Date.now()
-        }
-      } catch {}
-    }
-
-    let gpuBusy = false
-    const sampleGpu = () => {
-      if (gpuBusy) return
-      gpuBusy = true
-      execFile(
-        'nvidia-smi',
-        ['--query-gpu=utilization.gpu', '--format=csv,noheader,nounits'],
-        { windowsHide: true, timeout: 2500 },
-        (error, stdout) => {
-          gpuBusy = false
-          if (error) return
-          const value = Number(String(stdout).trim().split(/\r?\n/)[0])
-          if (Number.isFinite(value)) {
-            sysState.gpu = Math.max(0, Math.min(100, Math.round(value)))
-            sysState.at = Date.now()
-          }
-        },
-      )
-    }
-
-    // Network throughput: sample the adapter byte counters twice and diff them.
-    let netBusy = false
-    let lastNet = null
-    const sampleNet = () => {
-      if (netBusy || process.platform !== 'win32') return
-      netBusy = true
-      const script =
-        "$s = Get-NetAdapterStatistics -ErrorAction SilentlyContinue; " +
-        "$r = ($s | Measure-Object -Property ReceivedBytes -Sum).Sum; " +
-        "$t = ($s | Measure-Object -Property SentBytes -Sum).Sum; " +
-        "Write-Output (([long]$r).ToString() + ' ' + ([long]$t).ToString())"
-      execFile(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-Command', script],
-        { windowsHide: true, timeout: 4000 },
-        (error, stdout) => {
-          netBusy = false
-          if (error) return
-          const parts = String(stdout).trim().split(/\s+/).map(Number)
-          if (parts.length < 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) return
-          const rx = parts[0]
-          const tx = parts[1]
-          const now = Date.now()
-          if (lastNet && now > lastNet.at) {
-            const seconds = (now - lastNet.at) / 1000
-            sysState.netRx = Math.max(0, Math.round((rx - lastNet.rx) / seconds))
-            sysState.netTx = Math.max(0, Math.round((tx - lastNet.tx) / seconds))
-            sysState.netAt = now
-          }
-          lastNet = { rx, tx, at: now }
-        },
-      )
-    }
-
-    const cpuTimer = setInterval(sampleCpu, 2500)
-    const gpuTimer = setInterval(sampleGpu, 3000)
-    const netTimer = setInterval(sampleNet, 3000)
-    const first = setTimeout(sampleCpu, 800)
-    const firstNet = setTimeout(sampleNet, 900)
-    sampleGpu()
+    sysSampler = createSysSampler()
     return () => {
-      clearInterval(cpuTimer)
-      clearInterval(gpuTimer)
-      clearInterval(netTimer)
-      clearTimeout(first)
-      clearTimeout(firstNet)
+      if (sysSampler) sysSampler.dispose()
+      sysSampler = null
     }
   })
 
@@ -631,6 +744,10 @@ export function apply(ctx) {
             sendJson(res, 403, { code: 'forbidden', message: 'owner access required' })
             return
           }
+          // Every `/sys` touch renews the lease. Hidden/blurred clients stop
+          // polling, so the lease expires and all sampling stops by itself.
+          sysSampler?.touch()
+          const snapshot = sysSampler ? sysSampler.snapshot() : emptySysState()
           let summonAt = 0
           try {
             summonAt = Number(readFileSync(SUMMON_FILE, 'utf8').trim()) || 0
@@ -640,7 +757,7 @@ export function apply(ctx) {
             const parsed = JSON.parse(readFileSync(QUICK_FILE, 'utf8'))
             if (parsed && typeof parsed.id === 'string' && typeof parsed.text === 'string') quick = parsed
           } catch {}
-          sendJson(res, 200, { ...sysState, summonAt, quick })
+          sendJson(res, 200, { ...snapshot, summonAt, quick })
         },
       }),
     'dsh-theme-liquid-glass: cpu / gpu utilization',

@@ -1,10 +1,10 @@
 {
   "name": "dsh-theme-liquid-glass",
-  "version": "1.29.0",
+  "version": "1.31.0",
   "type": "module",
   "license": "MIT",
   "icon": "assets/icon.svg",
-  "description": "DSH-ideal studio is the interface layer for a local-first ideal designer workbench on DeepSeek Harness: frosted glass surfaces, an adaptive context dock with an optional unified token-saver strip, eleven accent palettes, seven synthesized sound sets including a sub-heavy piano (task-failure cue included), a dedicated two-voice parallel-task cue, and recoverable local version snapshots.",
+  "description": "DSH-ideal studio is the interface layer for a local-first ideal designer workbench on DeepSeek Harness: frosted glass surfaces, an adaptive context dock with an optional unified token-saver strip, twelve accent palettes including luminous Ming Yellow, seven synthesized sound sets including a sub-heavy piano (task-failure cue included), a dedicated two-voice parallel-task cue, a separate generation-complete cue for local workbench jobs, view-aware pause of motion and polling, and recoverable local version snapshots.",
   "repository": {
     "type": "git",
     "url": "https://github.com/xiaokuoluo1993/DSH-ideal-studio.git"

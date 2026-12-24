@@ -2,6 +2,40 @@
 
 DSH-ideal studio 的界面版本遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。完整可回档代码保存在 `versions/v<version>/`，`versions/manifest.json` 的 `current` 是本机当前版本；界面版本入口从该值读取。
 
+## v1.31.0 — 2026-12-25
+
+### 新增
+
+- **明黄主题色**：主题色面板最上方新增「东方色谱 · 传统色」分组与「明黄」选项（`ming`）。主色 `#FFD60A`，用于小字、描边与图标墨色 `#6B4F00`（白底对比度约 7.65:1）；暖橙 `#FF9F1C` 与暖珊瑚 `#FF7A59` 为辅助色，共同驱动输入卡环境光、Dock 焦点与运行光晕。明黄已加入当前主题选择并记住偏好。
+- **亮色主操作的专属前景**：亮黄色板支持可选的 `fill` / `on`，让主操作按钮在浅色与深色主题下都使用明黄实心底 `#FFD60A` 与深色前景 `#241B00`（对比度约 12.08:1），悬停时分别向黑 / 白混合；小字与描边继续使用可读的墨色。其余 11 套主题色不使用该覆盖，沿用原有按主题自适应的主按钮配色。
+- **面板与文档同步**：新增「东方色谱 · 传统色」说明，主题色计数与市场描述同步为 12 套。
+- **更新亮点与发布**：GitHub 与市场详情（公开 README）顶部新增「更新亮点 · v1.31.0」，概括明黄、生成完成提示音与查看状态感知降耗；市场条目的版本、描述、亮点与固定 `tarball` 更新已提交上游审核。
+
+### 优化
+
+- **只在被查看时驱动动效**：根据 `document.visibilityState` 与窗口焦点计算 `active` / `blurred` / `hidden`，写到根节点 `data-lg-view`，用 `visibilitychange`、`focus`、`blur`、`pageshow`、`pagehide` 事件及微任务合并更新。前台保留完整动效；失焦后通过 CSS 对全部元素及其伪元素暂停动画、取消过渡；最小化或隐藏后处理相同并关闭平滑滚动，保留元素和动画播放位置，恢复时不重放、不重建组件。
+- **失焦即停掉外壳轮询**：上下文消费、账户余额、Dock `/sys` 与创作台快速文本轮询仅在 `active` 时计时与请求；失焦、最小化后清除对应定时器并对已在途请求做完成后的过期保护。恢复前台时立即采样一次再恢复原有周期，不补发失焦期间的请求。指针跟随光晕在失焦时取消未执行的 `requestAnimationFrame` 和收尾定时器并归零；并行任务提示音监听与外部完成事件监听保持可用，不因视觉动效暂停而丢失声音提醒。
+- **宿主采样按需租约**：`host.js` 的系统采样器不再在模块加载时无条件启动 CPU/GPU/网速采样；新增 `/sys` 的客户端心跳租约，仅在持有租约时运行采样定时器。租约到期或宿主热清理会停止定时器、终止仍在运行的 `nvidia-smi` / PowerShell 采样子进程、丢弃迟到回调并清空旧的 CPU、GPU 与网速读数；再次查看时重新建立基线，不显示停用前的过期数据。非 Windows 仍跳过 PowerShell。
+
+### 验证与同步
+
+- 版本号同步到 `package.json`、`versions/manifest.json`、客户端 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记（`v1.31.0`）；快照保留 `v1.31.0`、`v1.30.0`、`v1.29.0`、`v1.28.0`、`v1.27.0`、`v1.26.1`，回档 `v1.30.0` 可撤回本次改动。
+- 离线宿主采样器测试 3 项通过：空闲零采样/零子进程、续租不中断、到期冻结并清空、重复查看重新取基线、在途子进程取消且迟到回调不写状态、非 Windows 不调用 PowerShell。只做可控假进程测试，未在真实 DSH 重启后实测新 `host.js` 的采样租约。
+- README（顶部新增「更新亮点 · v1.31.0」）、MARKET、`docs/EN.md`、`docs/SYNC.md`、`submission/SUBMISSION.md`、`submission/dsh-market.yml`、`locale/en.json`、`locale/zh.json` 与本文件同步；`node --check client.js` / `host.js` 与 `node tools/check.mjs` 145 项静态检查通过。v1.31.0 已发布到 GitHub 主分支、`v1.31.0` tag、对应 Release 与预构建包 `dsh-theme-liquid-glass-1.31.0.tgz`；市场条目的描述、版本、亮点与固定预构建包更新已提交上游审核，以官方目录为准；新的宿主代码须重载 DSH 后才会被加载。
+
+## v1.30.0 — 2026-12-18
+
+### 新增
+
+- **「生成完成」独立提示音**：七套音色（玻璃、晨林、溪滴、雨竹、木铃、海风、钢琴 · 重低音）各新增一段与主任务「任务完成」音型不同的 `generation` 提示音。玻璃是 D 大调上行闪光，晨林是三声鸟鸣回落，溪滴是三滴上行再回落，雨竹是细雨加两声钟音，木铃是四击上行木音，海风是涌浪加三音上浮，钢琴是 E 小调五音花朵上行并以 G2/E2 低音托底。主任务「任务完成」与其他既有提示音不变。
+- **提示音面板新增「生成完成」行**：位于「任务完成」之后，带「新声」徽标、说明与试听按钮；`cues.generation` 默认 `true`，旧提示音偏好没有该项时也按开启处理；静音、音量与音色选择沿用全局设置。主任务开始/审批/完成/失败提示音保持原样。
+- **只对真实成功完成发声**：监听本地伴侣 `dsh-model-quickbar` 派发的 `dsh-workbench-generation-complete` 窗口事件，`detail.count > 0` 时调用既有 `fire('generation')`；只读观察，不改主任务时间线，不改生成流程，不新增轮询，不写 state。首次快照与历史已完成任务不补响，失败、取消、暂停不响；完成标记去重避免多挂载/重挂载重响，同一任务重试后再次成功完成会重新响。
+
+### 同步
+
+- 版本号同步到 `package.json`、`versions/manifest.json`、客户端兜底与 `// build` 标记（`v1.30.0`）；快照保留 `v1.30.0`、`v1.29.0`、`v1.28.0`、`v1.27.0`、`v1.26.1`、`v1.26.0`，回档 `v1.29.0` 可撤回本次新增。
+- README、MARKET、本文件同步。`node tools/check.mjs` 通过 140 项静态检查；`node --check client.js` 与七套音型结构校验通过；quickbar 的桥接测试覆盖基线/跃迁/去重/重试/失败静默。v1.30.0 已随 v1.31.0 公开线一并发布（不单独打 tag）；尚未做真人听感验收或真实 GPU 生成触发的实时听测。
+
 ## v1.29.0 — 2026-12-18
 
 ### 新增
@@ -15,7 +49,7 @@ DSH-ideal studio 的界面版本遵循 [Semantic Versioning](https://semver.org/
 
 - 版本号同步到 `package.json`、`versions/manifest.json`、client 的 `lg-ver-hero` / `lg-verbtn-label` 兜底与 `// build` 标记（`v1.29.0`）；快照保留 `v1.29.0`、`v1.28.0`、`v1.27.0`、`v1.26.1`、`v1.26.0`、`v1.25.0`，回档 `v1.28.0` 可撤回钢琴及重低音改动。
 - README、`MARKET.md`、`docs/EN.md`、`docs/SYNC.md`、`docs/PIANO-SOUND.md`、`locale/en.json`、`locale/zh.json`、`screenshots.json`、`tools/check.mjs` 与 `package.json` 白名单同步；新增真实窗口预览 `preview-sound-piano-v1.29.0.png`，`node tools/check.mjs` 通过 140 项静态检查。
-- 2026-12-18 已发布到 GitHub 主分支、`v1.29.0` tag 与该 tag 的 GitHub Release，附件为 `dsh-theme-liquid-glass-1.29.0.tgz`；市场条目（收录 PR #23525 已合并）的描述、固定预构建包 `tarball` 与版本更新已提交上游审核。
+- 2026-12-18 已发布到 GitHub 主分支、`v1.29.0` tag 与该 tag 的 GitHub Release，附件为 `dsh-theme-liquid-glass-1.29.0.tgz`；市场条目（收录 PR #23525 已合并）的描述、固定预构建包 `tarball` 与版本更新（PR #24134）已合并。
 
 ## v1.28.0 — 2026-12-18
 
